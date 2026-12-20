@@ -1,4 +1,94 @@
-let floor = makeFloor(1);
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { WebSocketServer } = require('ws');
+
+const COLS = 40, ROWS = 28;
+const WALL = 0, FLOOR = 1, STAIRS = 2;
+
+const CLASSES = {
+  guerreiro: { hp: 45, atk: 6, def: 2, range: 1 },
+  mago:      { hp: 28, atk: 9, def: 0, range: 4 },
+  arqueiro:  { hp: 34, atk: 7, def: 1, range: 6 }
+};
+
+const MONSTERS = [
+  { name: 'Rato',      ch: 'r', hp: 6,  atk: 2,  xp: 5,   minFloor: 1 },
+  { name: 'Morcego',   ch: 'b', hp: 5,  atk: 3,  xp: 7,   minFloor: 1 },
+  { name: 'Goblin',    ch: 'g', hp: 10, atk: 4,  xp: 12,  minFloor: 2 },
+  { name: 'Esqueleto', ch: 's', hp: 14, atk: 5,  xp: 18,  minFloor: 3 },
+  { name: 'Orc',       ch: 'O', hp: 22, atk: 7,  xp: 30,  minFloor: 4 },
+  { name: 'Troll',     ch: 'T', hp: 34, atk: 9,  xp: 50,  minFloor: 6 },
+  { name: 'Ogro',      ch: 'G', hp: 48, atk: 11, xp: 80,  minFloor: 8 }
+];
+
+const BOSS_NAMES = ['Rei Goblin', 'Lorde Esqueleto', 'Troll Ancestral', 'Dragão Menor', 'Dragão Ancião'];
+
+function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function grid(fill) { return Array.from({ length: ROWS }, () => Array(COLS).fill(fill)); }
+function center(r) { return { x: Math.floor(r.x + r.w / 2), y: Math.floor(r.y + r.h / 2) }; }
+
+function makeFloor(num) {
+  const map = grid(WALL);
+  const rooms = [];
+  for (let i = 0; i < 70; i++) {
+    const w = rand(4, 9), h = rand(4, 7);
+    const x = rand(1, COLS - w - 2), y = rand(1, ROWS - h - 2);
+    const overlap = rooms.some(o => x < o.x + o.w + 1 && x + w + 1 > o.x && y < o.y + o.h + 1 && y + h + 1 > o.y);
+    if (overlap) continue;
+    for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) map[yy][xx] = FLOOR;
+    const room = { x, y, w, h };
+    if (rooms.length) {
+      const a = center(rooms[rooms.length - 1]), b = center(room);
+      const hFirst = Math.random() < 0.5;
+      const carveH = (x1, x2, yy) => { for (let xx = Math.min(x1, x2); xx <= Math.max(x1, x2); xx++) map[yy][xx] = FLOOR; };
+      const carveV = (y1, y2, xx) => { for (let yy = Math.min(y1, y2); yy <= Math.max(y1, y2); yy++) map[yy][xx] = FLOOR; };
+      if (hFirst) { carveH(a.x, b.x, a.y); carveV(a.y, b.y, b.x); }
+      else { carveV(a.y, b.y, a.x); carveH(a.x, b.x, b.y); }
+    }
+    rooms.push(room);
+  }
+  const last = center(rooms[rooms.length - 1]);
+  map[last.y][last.x] = STAIRS;
+
+  const scale = 1 + (num - 1) * 0.12;
+  const monsters = [];
+  const isBossFloor = num % 5 === 0;
+  const pool = MONSTERS.filter(t => t.minFloor <= num);
+  let id = 1;
+  for (let i = 1; i < rooms.length; i++) {
+    const isLast = i === rooms.length - 1;
+    if (isBossFloor && isLast) {
+      const bn = BOSS_NAMES[Math.min(BOSS_NAMES.length - 1, Math.floor(num / 5) - 1)];
+      const c = center(rooms[i]);
+      monsters.push({ id: id++, name: bn, ch: 'B', boss: true, x: c.x - 1, y: c.y,
+        hp: Math.round(80 * scale), maxHp: Math.round(80 * scale), atk: Math.round(10 * scale), xp: 200 + num * 20 });
+      continue;
+    }
+    const count = rand(1, 2 + Math.floor(num / 3));
+    for (let k = 0; k < count; k++) {
+      const t = pool[rand(Math.max(0, pool.length - 3), pool.length - 1)];
+      const x = rand(rooms[i].x, rooms[i].x + rooms[i].w - 1);
+      const y = rand(rooms[i].y, rooms[i].y + rooms[i].h - 1);
+      if (map[y][x] !== FLOOR || monsters.some(m => m.x === x && m.y === y)) continue;
+      const hp = Math.round(t.hp * scale);
+      monsters.push({ id: id++, name: t.name, ch: t.ch, boss: false, x, y, hp, maxHp: hp, atk: Math.round(t.atk * scale), xp: t.xp });
+    }
+  }
+
+  const items = [];
+  for (let i = 0; i < rooms.length; i++) {
+    if (Math.random() < 0.6) {
+      const x = rand(rooms[i].x, rooms[i].x + rooms[i].w - 1);
+      const y = rand(rooms[i].y, rooms[i].y + rooms[i].h - 1);
+      if (map[y][x] !== FLOOR) continue;
+      const r = Math.random();
+      const type = r < 0.5 ? 'potion' : r < 0.7 ? 'sword' : r < 0.9 ? 'armor' : 'gold';
+      items.push({ x, y, type });
+    }
+  }
+  return { num, map, rooms, monsters, items, start: center(rooms[0]) };
+}let floor = makeFloor(1);
 const players = new Map();
 let nextPlayerId = 1;
 let logLines = ['Bem-vindos à masmorra. Desçam as escadas (>).'];
