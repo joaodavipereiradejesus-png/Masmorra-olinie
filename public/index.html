@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Masmorra Online</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:#111; color:#ddd; font-family:monospace; text-align:center; touch-action:manipulation; }
+  #menu { padding:30px 20px; }
+  #menu input, #menu button { font-size:20px; padding:12px; margin:8px; border-radius:8px; border:0; }
+  #menu button { background:#357; color:#fff; width:80%; max-width:300px; }
+  #game { display:none; }
+  #hud { font-size:13px; padding:4px; display:flex; flex-wrap:wrap; justify-content:space-around; }
+  canvas { background:#000; width:100%; max-width:640px; display:block; margin:0 auto; }
+  #log { font-size:12px; color:#aaa; height:68px; overflow:hidden; text-align:left; padding:4px 10px; }
+  #pad { display:flex; justify-content:space-around; align-items:center; padding:6px; }
+  .dir { display:grid; grid-template-columns:60px 60px 60px; grid-template-rows:60px 60px; gap:4px; }
+  .btn { background:#335; color:#fff; border:0; border-radius:12px; font-size:24px; }
+  .act { display:flex; flex-direction:column; gap:8px; }
+  .act .btn { width:110px; height:56px; font-size:18px; }
+</style>
+</head>
+<body>
+<div id="menu">
+  <h2>Masmorra Online</h2>
+  <input id="name" placeholder="Seu nome" maxlength="12"><br>
+  <button data-cls="guerreiro">Guerreiro (forte, corpo a corpo)</button><br>
+  <button data-cls="mago">Mago (dano alto, alcance médio)</button><br>
+  <button data-cls="arqueiro">Arqueiro (alcance longo)</button>
+</div>
+<div id="game">
+  <div id="hud"></div>
+  <canvas id="c" width="800" height="560"></canvas>
+  <div id="log"></div>
+  <div id="pad">
+    <div class="dir">
+      <span></span><button class="btn" data-m="0,-1">▲</button><span></span>
+      <button class="btn" data-m="-1,0">◀</button><button class="btn" data-m="0,1">▼</button><button class="btn" data-m="1,0">▶</button>
+    </div>
+    <div class="act">
+      <button class="btn" id="atk">Atacar</button>
+      <button class="btn" id="pot">Poção</button>
+    </div>
+  </div>
+</div>
+<script>
+const TILE = 20;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let ws, state = null;
+const seen = {};
+
+function connect(cls) {
+  const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+  ws = new WebSocket(proto + location.host);
+  ws.onopen = () => ws.send(JSON.stringify({ type: 'join', cls, name: document.getElementById('name').value || 'Herói' }));
+  ws.onmessage = e => { state = JSON.parse(e.data); render(); };
+  ws.onclose = () => { document.getElementById('log').textContent = 'Conexão perdida. Recarregue a página.'; };
+}
+
+document.querySelectorAll('#menu button').forEach(b => b.onclick = () => {
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  connect(b.dataset.cls);
+});
+
+function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+
+document.querySelectorAll('[data-m]').forEach(b => {
+  b.onclick = () => { const [dx, dy] = b.dataset.m.split(',').map(Number); send({ type: 'move', dx, dy }); };
+});
+document.getElementById('atk').onclick = () => send({ type: 'attack' });
+document.getElementById('pot').onclick = () => send({ type: 'potion' });
+
+document.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'arrowup' || k === 'w') send({ type: 'move', dx: 0, dy: -1 });
+  else if (k === 'arrowdown' || k === 's') send({ type: 'move', dx: 0, dy: 1 });
+  else if (k === 'arrowleft' || k === 'a') send({ type: 'move', dx: -1, dy: 0 });
+  else if (k === 'arrowright' || k === 'd') send({ type: 'move', dx: 1, dy: 0 });
+  else if (k === ' ') send({ type: 'attack' });
+  else if (k === 'e') send({ type: 'potion' });
+});
+
+function glyph(ch, x, y, color) {
+  ctx.fillStyle = color; ctx.font = 'bold 16px monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(ch, x * TILE + TILE / 2, y * TILE + TILE / 2 + 1);
+}
+
+function render() {
+  if (!state) return;
+  const me = state.players.find(p => p.id === state.me);
+  if (!seen[state.floor]) seen[state.floor] = {};
+  const sf = seen[state.floor];
+  const R = 9;
+  const near = (x, y) => me && Math.abs(x - me.x) <= R && Math.abs(y - me.y) <= R;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  state.map.forEach((row, y) => row.forEach((t, x) => {
+    if (near(x, y)) sf[x + ',' + y] = true;
+    if (!sf[x + ',' + y]) return;
+    const vis = near(x, y);
+    ctx.fillStyle = t === 0 ? (vis ? '#445' : '#223') : (vis ? '#2a2a2a' : '#151515');
+    ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+    if (t === 2) glyph('>', x, y, vis ? '#ff0' : '#770');
+  }));
+  state.items.forEach(it => {
+    if (!near(it.x, it.y)) return;
+    const g = { potion: ['!', '#f5f'], sword: ['/', '#8cf'], armor: ['[', '#fa5'], gold: ['$', '#fd0'] }[it.type];
+    glyph(g[0], it.x, it.y, g[1]);
+  });
+  state.monsters.forEach(m => {
+    if (!near(m.x, m.y)) return;
+    glyph(m.ch, m.x, m.y, m.boss ? '#f33' : '#e83');
+    if (m.boss) {
+      ctx.fillStyle = '#400'; ctx.fillRect(m.x * TILE - 10, m.y * TILE - 6, 40, 4);
+      ctx.fillStyle = '#f33'; ctx.fillRect(m.x * TILE - 10, m.y * TILE - 6, 40 * m.hp / m.maxHp, 4);
+    }
+  });
+  const icon = { guerreiro: '@', mago: '*', arqueiro: '}' };
+  state.players.forEach(p => {
+    glyph(p.alive ? icon[p.cls] : 'x', p.x, p.y, p.id === state.me ? '#0ff' : '#6f6');
+  });
+  if (me) {
+    document.getElementById('hud').innerHTML =
+      '<span>Andar ' + state.floor + '</span><span>Vida ' + me.hp + '/' + me.maxHp + '</span>' +
+      '<span>Nv ' + me.level + '</span><span>Atq ' + me.atk + '</span><span>Def ' + me.def + '</span><span>Poções ' + me.potions + '</span>';
+  }
+  document.getElementById('log').innerHTML = state.log.map(l => '<div>' + l + '</div>').join('');
+}
+</script>
+</body>
+</html>
