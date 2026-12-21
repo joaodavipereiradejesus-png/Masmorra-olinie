@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena da Torre</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial;text-align:center}
+header{padding:14px;background:#202e3a;border-bottom:3px solid #d99b32}
+h1{margin:0;color:#ffc45c}
+main{max-width:850px;margin:auto;padding:10px}
+.panel{background:#202b36;border:1px solid #536575;border-radius:12px;padding:12px;margin:10px 0}
+input,select,button{padding:12px;border-radius:8px;border:0;font-size:16px;margin:4px}
+input,select{background:#101820;color:white;border:1px solid #657585}
+button{background:#d99b32;color:#171717;font-weight:bold}
+canvas{width:100%;height:auto;background:#263b32;border:3px solid #a77a3d;border-radius:8px}
+#game{display:none}
+.hud{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px}
+.stat{background:#111820;padding:9px;border-radius:8px}
+.controls{display:grid;grid-template-columns:65px 65px 65px;justify-content:center;gap:5px}
+.controls button{height:55px;font-size:22px}
+#log{height:100px;overflow:auto;text-align:left;background:#111820;padding:9px;border-radius:8px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>⚔️ ARENA DA TORRE ⚔️</h1>
+<div id="status">Desconectado</div>
+</header>
+<main>
+<section id="menu" class="panel">
+<h2>Entre na arena</h2>
+<p>Escolha seu herói!</p>
+<p><input id="heroName" maxlength="16" placeholder="Nome do herói"></p>
+<p>
+<select id="heroClass">
+<option value="guerreiro">⚔️ Guerreiro</option>
+<option value="mago">🔮 Mago</option>
+<option value="arqueiro">🏹 Arqueiro</option>
+</select>
+</p>
+<button onclick="joinGame()">ENTRAR NA ARENA</button>
+<p id="message"></p>
+</section>
+<section id="game">
+<div class="panel hud">
+<div class="stat">❤️ Vida: <span id="hp">--</span></div>
+<div class="stat">⭐ Nível: <span id="level">1</span></div>
+<div class="stat">🏆 XP: <span id="xp">0</span></div>
+<div class="stat">🏰 Andar: <span id="floor">1</span></div>
+<div class="stat">🧪 Poções: <span id="potions">0</span></div>
+</div>
+<canvas id="arena" width="800" height="520"></canvas>
+<div class="panel">
+<strong>Movimentação</strong>
+<div class="controls">
+<span></span><button onclick="move(0,-1)">⬆️</button><span></span>
+<button onclick="move(-1,0)">⬅️</button>
+<button onclick="move(0,1)">⬇️</button>
+<button onclick="move(1,0)">➡️</button>
+</div>
+<button onclick="attack()">⚔️ ATACAR</button>
+<button onclick="usePotion()">🧪 POÇÃO</button>
+<p>Use também as setas do teclado e espaço para atacar.</p>
+</div>
+<div class="panel">
+<strong>Mensagens</strong>
+<div id="log">Aguardando partida...</div>
+</div>
+</section>
+</main>
+<script>
+const canvas=document.getElementById("arena");
+const ctx=canvas.getContext("2d");
+let socket=null,state=null,lastLog="";
+
+function joinGame(){
+ if(socket&&socket.readyState<2)return;
+ document.getElementById("message").textContent="Conectando...";
+ const protocol=location.protocol==="https:"?"wss://":"ws://";
+ socket=new WebSocket(protocol+location.host);
+ socket.onopen=()=>{
+  document.getElementById("status").textContent="🟢 Conectado";
+  send({type:"join",cls:document.getElementById("heroClass").value,name:document.getElementById("heroName").value.trim()||"Herói"});
+ };
+ socket.onmessage=event=>{
+  try{
+   state=JSON.parse(event.data);
+   document.getElementById("menu").style.display="none";
+   document.getElementById("game").style.display="block";
+   updateHUD();drawGame();updateLog();
+  }catch(e){console.error(e)}
+ };
+ socket.onclose=()=>document.getElementById("status").textContent="🔴 Desconectado";
+ socket.onerror=()=>document.getElementById("message").textContent="Erro de conexão. Confira o servidor.";
+}
+function send(data){
+ if(socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify(data));
+}
+function move(dx,dy){send({type:"move",dx,dy})}
+function attack(){send({type:"attack"})}
+function usePotion(){send({type:"potion"})}
+
+function updateHUD(){
+ const me=state.me||{};
+ document.getElementById("hp").textContent=me.hp??"--";
+ document.getElementById("level").textContent=me.level??1;
+ document.getElementById("xp").textContent=me.xp??0;
+ document.getElementById("floor").textContent=state.floor??1;
+ document.getElementById("potions").textContent=me.potions??0;
+}
+function updateLog(){
+ if(!Array.isArray(state.log))return;
+ const log=state.log.map(x=>String(x)).join("<br>");
+ if(log!==lastLog){
+  document.getElementById("log").innerHTML=log;
+  lastLog=log;
+ }
+}
+function drawGame(){
+ const W=state.W||20,H=state.H||13;
+ const tw=canvas.width/W,th=canvas.height/H;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  ctx.fillStyle=(x+y)%2?"#294134":"#30483b";
+  ctx.fillRect(x*tw,y*th,tw,th);
+  ctx.strokeStyle="rgba(0,0,0,.15)";
+  ctx.strokeRect(x*tw,y*th,tw,th);
+ }
+ if(Array.isArray(state.monsters))state.monsters.forEach(m=>drawMonster(m,tw,th));
+ if(Array.isArray(state.players))state.players.forEach(p=>{
+  if(p&&p.x!==undefined&&p.y!==undefined)drawCharacter(p.x,p.y,"🧑",tw,th);
+ });
+ const me=state.me;
+ if(me&&me.x!==undefined&&me.y!==undefined)drawCharacter(me.x,me.y,"🛡️",tw,th);
+}
+function drawCharacter(x,y,emoji,tw,th){
+ ctx.font=Math.floor(th*.75)+"px Arial";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(emoji,(x+.5)*tw,(y+.5)*th);
+}
+function drawMonster(m,tw,th){
+ if(!m||m.x===undefined||m.y===undefined)return;
+ const name=String(m.name||m.type||"").toLowerCase();
+ let emoji="👾";
+ if(name.includes("slime"))emoji="🟢";
+ else if(name.includes("morcego"))emoji="🦇";
+ else if(name.includes("goblin"))emoji="👺";
+ else if(name.includes("esqueleto"))emoji="💀";
+ else if(name.includes("orc"))emoji="👹";
+ else if(name.includes("troll")||name.includes("ogro"))emoji="🧌";
+ else if(name.includes("dragão")||name.includes("dragao"))emoji="🐉";
+ ctx.font=Math.floor(th*.75)+"px Arial";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(emoji,(m.x+.5)*tw,(m.y+.5)*th);
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp")move(0,-1);
+ if(e.key==="ArrowDown")move(0,1);
+ if(e.key==="ArrowLeft")move(-1,0);
+ if(e.key==="ArrowRight")move(1,0);
+ if(e.code==="Space"){e.preventDefault();attack()}
+});
+</script>
+</body>
+</html>
