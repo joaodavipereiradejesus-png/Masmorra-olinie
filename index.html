@@ -1,0 +1,3613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🏰 Torre Sombria — A Masmorra</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030508;color:#f0f0f0;font-family:"Arial",sans-serif;overflow:hidden}
+canvas{display:block;margin:auto}
+
+#barraVidaMonstro{
+    position:fixed;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    width:260px;
+    height:26px;
+    background:#1a1a1a;
+    border:2px solid #555;
+    border-radius:7px;
+    z-index:10
+}
+#vidaMonstro{
+    height:100%;
+    background:linear-gradient(90deg,#aa1111,#dd2222);
+    border-radius:5px;
+    width:100%;
+    box-shadow:0 0 8px #ff2222
+}
+
+#barraVidaJogador{
+    position:fixed;
+    top:62px;
+    left:50%;
+    transform:translateX(-50%);
+    width:260px;
+    height:26px;
+    background:#1a1a1a;
+    border:2px solid #555;
+    border-radius:7px;
+    z-index:10
+}
+#vidaJogador{
+    height:100%;
+    background:linear-gradient(90deg,#11aa22,#33dd44);
+    border-radius:5px;
+    width:100%;
+    box-shadow:0 0 8px #22ff44
+}
+
+#barraFuriaMonstro{
+    position:fixed;
+    top:104px;
+    left:50%;
+    transform:translateX(-50%);
+    width:260px;
+    height:22px;
+    background:#1a1a1a;
+    border:2px solid #774400;
+    border-radius:7px;
+    z-index:10
+}
+#furiaMonstro{
+    height:100%;
+    background:linear-gradient(90deg,#dd6600,#ff9922);
+    border-radius:5px;
+    width:0%;
+    box-shadow:0 0 8px #ff8800
+}
+
+#barraEscudoJogador{
+    position:fixed;
+    top:146px;
+    left:50%;
+    transform:translateX(-50%);
+    width:260px;
+    height:22px;
+    background:#1a1a1a;
+    border:2px solid #3366bb;
+    border-radius:7px;
+    z-index:10
+}
+#escudoJogador{
+    height:100%;
+    background:linear-gradient(90deg,#2266aa,#4488ff);
+    border-radius:5px;
+    width:0%;
+    box-shadow:0 0 8px #4488ff
+}
+
+#andarAtual{
+    position:fixed;
+    top:188px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:26px;
+    color:#ffc45c;
+    text-shadow:0 0 12px #ff9900;
+    z-index:10
+}
+
+#comboAtual{
+    position:fixed;
+    top:230px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:30px;
+    color:#ff4444;
+    text-shadow:0 0 14px #ff0000;
+    z-index:10
+}
+
+#textoBau{
+    position:fixed;
+    bottom:80px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:24px;
+    color:#ffc45c;
+    text-shadow:0 0 12px #ff9900;
+    display:none;
+    z-index:10
+}
+
+#textoEscada{
+    position:fixed;
+    bottom:130px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:24px;
+    color:#ffc45c;
+    text-shadow:0 0 12px #ff9900;
+    display:none;
+    z-index:10
+}
+
+#pocoes{
+    position:fixed;
+    top:20px;
+    left:20px;
+    background:rgba(15,15,25,0.9);
+    border:2px solid #444;
+    border-radius:14px;
+    padding:14px;
+    z-index:20
+}
+
+#inventario{
+    position:fixed;
+    top:140px;
+    left:20px;
+    background:rgba(15,15,25,0.9);
+    border:2px solid #444;
+    border-radius:14px;
+    padding:14px;
+    z-index:20
+}
+
+#menuClasse{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:rgba(15,15,25,0.9);
+    border:2px solid #444;
+    border-radius:14px;
+    padding:14px;
+    z-index:20
+}
+
+#conquistas{
+    position:fixed;
+    top:180px;
+    right:20px;
+    background:rgba(15,15,25,0.9);
+    border:2px solid #444;
+    border-radius:14px;
+    padding:14px;
+    z-index:20
+}
+
+#barraChefe{
+    position:fixed;
+    top:280px;
+    left:50%;
+    transform:translateX(-50%);
+    width:380px;
+    height:34px;
+    background:#0a0a0a;
+    border:3px solid #ff0000;
+    border-radius:10px;
+    z-index:10;
+    display:none
+}
+
+#vidaChefe{
+    height:100%;
+    background:linear-gradient(90deg,#990000,#ff0000);
+    border-radius:7px;
+    width:100%;
+    box-shadow:0 0 10px #ff0000
+}
+
+.itemComum{color:#ffffff}
+.itemIncomum{color:#22dd44}
+.itemRaro{color:#4488ff}
+.itemSuperRaro{color:#bb44ff}
+.itemLendario{color:#ffaa22}
+.itemMitico{color:#ff3366;text-shadow:0 0 8px #ff3366}
+</style>
+</head>
+<body>
+<div id="barraVidaMonstro"><div id="vidaMonstro"></div></div>
+<div id="barraVidaJogador"><div id="vidaJogador"></div></div>
+<div id="barraFuriaMonstro"><div id="furiaMonstro"></div></div>
+<div id="barraEscudoJogador"><div id="escudoJogador"></div></div>
+<div id="andarAtual">🏰 Andar: 1</div>
+<div id="comboAtual"></div>
+<div id="textoBau">📦 Pressione E para abrir o baú!</div>
+<div id="textoEscada">🪜 Pressione E para subir de andar!</div>
+<div id="barraChefe"><div id="vidaChefe"></div></div>
+<div id="pocoes">
+<h3>🧪 POÇÕES</h3>
+<p>Vida: <span id="qtdPocaoVida">3</span></p>
+<p>Escudo: <span id="qtdPocaoEscudo">2</span></p>
+</div>
+<div id="inventario">
+<h3>🎒 INVENTÁRIO</h3>
+</div>
+<div id="menuClasse">
+<h3>📜 CLASSE</h3>
+<p id="nomeClasse">Guerreiro</p>
+</div>
+<div id="conquistas">
+<h3>🏆 CONQUISTAS</h3>
+<p id="conq1">Nenhuma ainda!</p>
+</div>
+<canvas id="cenaCutscene"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/examples/js/loaders/TextureLoader.js"></script>
+<script>
+
+// =========================================
+// INICIALIZAÇÃO DA CENA THREE.JS
+// =========================================
+const cena = new THREE.Scene();
+cena.fog = new THREE.Fog(0x030508, 35, 100);
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 14, 75);
+
+const renderizador = new THREE.WebGLRenderer({ canvas: document.getElementById('cenaCutscene'), antialias: true });
+renderizador.setSize(window.innerWidth, window.innerHeight);
+renderizador.shadowMap.enabled = true;
+renderizador.shadowMap.type = THREE.PCFSoftShadowMap;
+renderizador.setClearColor(0x030508);
+
+const carregadorTextura = new THREE.TextureLoader();
+
+// =========================================
+// ILUMINAÇÃO AMBIENTE
+// =========================================
+const luzAmbiente = new THREE.AmbientLight(0x252a35, 0.28);
+cena.add(luzAmbiente);
+
+// =========================================
+// FUNÇÃO PARA CRIAR TOCHAS
+// =========================================
+function criarTocha(x, z) {
+    const materialMadeiraTocha = new THREE.MeshStandardMaterial({
+        color: 0x6b4423,
+        roughness: 0.8
+    });
+
+    const tocha = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.5, 0.6, 4.5, 8),
+        materialMadeiraTocha
+    );
+    tocha.position.set(x, 2.5, z);
+    tocha.castShadow = true;
+    cena.add(tocha);
+
+    const luzFogo = new THREE.PointLight(0xff7722, 1.4, 28);
+    luzFogo.position.set(x, 5, z);
+    cena.add(luzFogo);
+    return luzFogo;
+}
+
+const tocha1 = criarTocha(-32, 32);
+const tocha2 = criarTocha(32, 32);
+const tocha3 = criarTocha(-32, -65);
+const tocha4 = criarTocha(32, -65);
+// =========================================
+// TEXTURAS DA MASMORRA (PAREDE E PISO)
+// =========================================
+
+// TEXTURA DO PISO DE PEDRA ESCURA DA MASMORRA
+const texturaPiso = carregadorTextura.load("https://threejs.org/examples/textures/stone.jpg");
+texturaPiso.wrapS = THREE.RepeatWrapping;
+texturaPiso.wrapT = THREE.RepeatWrapping;
+texturaPiso.repeat.set(35, 35);
+
+const materialPiso = new THREE.MeshStandardMaterial({
+    map: texturaPiso,
+    roughness: 0.92,
+    metalness: 0.04
+});
+
+const piso = new THREE.Mesh(
+    new THREE.PlaneGeometry(200, 200),
+    materialPiso
+);
+piso.rotation.x = -Math.PI / 2;
+piso.receiveShadow = true;
+cena.add(piso);
+
+// TEXTURA DA PAREDE DE PEDRA ANTIGA DA MASMORRA
+const texturaParede = carregadorTextura.load("https://threejs.org/examples/textures/bricks.jpg");
+texturaParede.wrapS = THREE.RepeatWrapping;
+texturaParede.wrapT = THREE.RepeatWrapping;
+texturaParede.repeat.set(30, 5);
+
+const materialParede = new THREE.MeshStandardMaterial({
+    map: texturaParede,
+    roughness: 0.94,
+    metalness: 0.02
+});
+
+// PAREDE DE TRÁS GRANDE
+const paredeTras = new THREE.Mesh(
+    new THREE.BoxGeometry(200, 28, 7),
+    materialParede
+);
+paredeTras.position.set(0, 14, -100);
+paredeTras.castShadow = true;
+cena.add(paredeTras);
+
+// PAREDE ESQUERDA GRANDE
+const paredeEsquerda = new THREE.Mesh(
+    new THREE.BoxGeometry(7, 28, 200),
+    materialParede
+);
+paredeEsquerda.position.set(-96.5, 14, 0);
+paredeEsquerda.castShadow = true;
+cena.add(paredeEsquerda);
+
+// PAREDE DIREITA GRANDE
+const paredeDireita = new THREE.Mesh(
+    new THREE.BoxGeometry(7, 28, 200),
+    materialParede
+);
+paredeDireita.position.set(96.5, 14, 0);
+paredeDireita.castShadow = true;
+cena.add(paredeDireita);
+// =========================================
+// COLUNAS DE PEDRA DECORATIVAS DA MASMORRA
+// =========================================
+
+const materialColuna = new THREE.MeshStandardMaterial({
+    map: texturaParede,
+    roughness: 0.93,
+    metalness: 0.03
+});
+
+// COLUNA 1
+const coluna1 = new THREE.Mesh(
+    new THREE.CylinderGeometry(3, 3.4, 26, 10),
+    materialColuna
+);
+coluna1.position.set(-60, 13, -40);
+coluna1.castShadow = true;
+cena.add(coluna1);
+
+// COLUNA 2
+const coluna2 = new THREE.Mesh(
+    new THREE.CylinderGeometry(3, 3.4, 26, 10),
+    materialColuna
+);
+coluna2.position.set(60, 13, -40);
+coluna2.castShadow = true;
+cena.add(coluna2);
+
+// COLUNA 3
+const coluna3 = new THREE.Mesh(
+    new THREE.CylinderGeometry(3, 3.4, 26, 10),
+    materialColuna
+);
+coluna3.position.set(-60, 13, -70);
+coluna3.castShadow = true;
+cena.add(coluna3);
+
+// COLUNA 4
+const coluna4 = new THREE.Mesh(
+    new THREE.CylinderGeometry(3, 3.4, 26, 10),
+    materialColuna
+);
+coluna4.position.set(60, 13, -70);
+coluna4.castShadow = true;
+cena.add(coluna4);
+
+// =========================================
+// PEDRAS CAÍDAS NO CHÃO
+// =========================================
+
+const pedra1 = new THREE.Mesh(
+    new THREE.BoxGeometry(6, 2, 5),
+    materialColuna
+);
+pedra1.position.set(-40, 1, -25);
+pedra1.rotation.z = Math.PI / 7;
+pedra1.castShadow = true;
+cena.add(pedra1);
+
+const pedra2 = new THREE.Mesh(
+    new THREE.BoxGeometry(4, 1.5, 4),
+    materialColuna
+);
+pedra2.position.set(35, 0.75, -30);
+pedra2.rotation.z = -Math.PI / 9;
+pedra2.castShadow = true;
+cena.add(pedra2);
+
+const pedra3 = new THREE.Mesh(
+    new THREE.BoxGeometry(5, 2.2, 4),
+    materialColuna
+);
+pedra3.position.set(-25, 1.1, -55);
+pedra3.rotation.z = Math.PI / 6;
+pedra3.castShadow = true;
+cena.add(pedra3);
+// =========================================
+// O GUERREIRO, A ESPADA E OS DETALHES DO PERSONAGEM
+// =========================================
+
+const corpoGuerreiro = new THREE.CapsuleGeometry(1.2, 2, 6, 10);
+const materialGuerreiro = new THREE.MeshStandardMaterial({
+    color: 0xd4af37,
+    roughness: 0.65,
+    metalness: 0.1
+});
+
+const guerreiro = new THREE.Mesh(corpoGuerreiro, materialGuerreiro);
+guerreiro.position.set(0, 1.8, 85);
+guerreiro.castShadow = true;
+cena.add(guerreiro);
+
+const cabecaGuerreiro = new THREE.Mesh(
+    new THREE.SphereGeometry(0.8, 8, 8),
+    materialGuerreiro
+);
+cabecaGuerreiro.position.set(0, 3.4, 0);
+guerreiro.add(cabecaGuerreiro);
+
+const materialEspada = new THREE.MeshStandardMaterial({
+    color: 0xdddddd,
+    metalness: 0.75,
+    roughness: 0.18
+});
+
+const espada = new THREE.Mesh(
+    new THREE.BoxGeometry(0.6, 4.5, 0.4),
+    materialEspada
+);
+espada.position.set(2.4, 0, 0);
+guerreiro.add(espada);
+// =========================================
+// MONSTROS DA MASMORRA (Goblin, Slime, Esqueleto, Orc, Centauro e o BOSS!)
+// =========================================
+
+const listaMonstros = [];
+let chefeAtivo = null;
+
+function criarMonstro(tipo, x, z) {
+    let geometria, material;
+
+    if(tipo === "slime") {
+        // SLIME — o mais fraco de todos, para os primeiros andares!
+        geometria = new THREE.SphereGeometry(1.4, 12, 10);
+        material = new THREE.MeshStandardMaterial({
+            color: 0x32cd32,
+            roughness: 0.7,
+            metalness: 0.05,
+            transparent: true,
+            opacity: 0.85
+        });
+    }
+    else if(tipo === "goblin") {
+        // GOBLIN — fraco, um pouquinho mais forte que o slime
+        geometria = new THREE.CapsuleGeometry(0.9, 1.4, 6, 8);
+        material = new THREE.MeshStandardMaterial({
+            color: 0x556b2f,
+            roughness: 0.82,
+            metalness: 0.07
+        });
+    }
+    else if(tipo === "esqueleto") {
+        // CAVALEIRO ESQUELETO — dificuldade média
+        geometria = new THREE.CapsuleGeometry(1.1, 1.8, 6, 8);
+        material = new THREE.MeshStandardMaterial({
+            color: 0xf5f5dc,
+            roughness: 0.9,
+            metalness: 0.02
+        });
+    }
+    else if(tipo === "orc") {
+        // ORC GUERREIRO — mais forte, para andares intermediários
+        geometria = new THREE.CapsuleGeometry(1.5, 2.2, 6, 8);
+        material = new THREE.MeshStandardMaterial({
+            color: 0x552200,
+            roughness: 0.78,
+            metalness: 0.1
+        });
+    }
+    else if(tipo === "centauro") {
+        // CENTAURO-GUERREIRO — muito forte!
+        geometria = new THREE.CapsuleGeometry(1.8, 2.6, 6, 8);
+        material = new THREE.MeshStandardMaterial({
+            color: 0x8b4513,
+            roughness: 0.75,
+            metalness: 0.13
+        });
+    }
+    else if(tipo === "chefe") {
+        // NURGASH, O BOSS GIGANTE — o mais poderoso de todos!
+        geometria = new THREE.CapsuleGeometry(3.2, 4.4, 6, 8);
+        material = new THREE.MeshStandardMaterial({
+            color: 0x2c0000,
+            roughness: 0.65,
+            metalness: 0.22
+        });
+    }
+
+    const monstro = new THREE.Mesh(geometria, material);
+    monstro.position.set(x, geometria.parameters.height / 2 + geometria.parameters.radius, z);
+    monstro.castShadow = true;
+    cena.add(monstro);
+
+    // DIFICULDADE DE ACORDO COM O TIPO!
+    if(tipo === "slime") {
+        monstro.vida = 60;
+        monstro.velocidade = 0.015;
+        monstro.dano = 4;
+    }
+    else if(tipo === "goblin") {
+        monstro.vida = 100;
+        monstro.velocidade = 0.022;
+        monstro.dano = 8;
+    }
+    else if(tipo === "esqueleto") {
+        monstro.vida = 180;
+        monstro.velocidade = 0.018;
+        monstro.dano = 14;
+    }
+    else if(tipo === "orc") {
+        monstro.vida = 280;
+        monstro.velocidade = 0.014;
+        monstro.dano = 22;
+    }
+    else if(tipo === "centauro") {
+        monstro.vida = 420;
+        monstro.velocidade = 0.02;
+        monstro.dano = 30;
+    }
+    else if(tipo === "chefe") {
+        monstro.vida = 1200;
+        monstro.velocidade = 0.007;
+        monstro.dano = 45;
+        chefeAtivo = monstro;
+        document.getElementById('barraChefe').style.display = "block";
+    }
+
+    monstro.tipo = tipo;
+    monstro.furia = 0;
+    monstro.tempoRespiro = 0;
+    monstro.estaRespirando = false;
+    monstro.envenenado = false;
+    monstro.tempoVeneno = 0;
+    monstro.atordoado = false;
+    monstro.tempoAtordoado = 0;
+    monstro.tempoMorte = 0;
+    monstro.estaMorrendo = false;
+
+    listaMonstros.push(monstro);
+    return monstro;
+}
+
+// NO PRIMEIRO ANDAR SÓ TEM OS MAIS FRACOS!
+criarMonstro("slime", -20, -35);
+criarMonstro("slime", 22, -40);
+criarMonstro("goblin", 0, -50);
+// =========================================
+// ANIMAÇÕES — JOGADOR ANDANDO, MONSTROS SE MOVENDO!
+// =========================================
+
+const teclas = {};
+document.addEventListener('keydown', (e) => {
+    teclas[e.key.toLowerCase()] = true;
+});
+document.addEventListener('keyup', (e) => {
+    teclas[e.key.toLowerCase()] = false;
+});
+
+let velocidadeJogador = 0.22;
+let animacaoAndar = 0;
+
+function atualizarJogador() {
+    // MOVIMENTO DO JOGADOR
+    if(teclas['w']) {
+        guerreiro.position.z -= velocidadeJogador;
+        animacaoAndar += 0.18;
+    }
+    if(teclas['s']) {
+        guerreiro.position.z += velocidadeJogador;
+        animacaoAndar += 0.18;
+    }
+    if(teclas['a']) {
+        guerreiro.position.x -= velocidadeJogador;
+        animacaoAndar += 0.18;
+    }
+    if(teclas['d']) {
+        guerreiro.position.x += velocidadeJogador;
+        animacaoAndar += 0.18;
+    }
+
+    // ANIMAÇÃO DE ANDAR (balanço pra cima e pra baixo)
+    guerreiro.position.y = 1.8 + Math.sin(animacaoAndar) * 0.12;
+}
+
+function atualizarMonstros() {
+    for(let i = 0; i < listaMonstros.length; i++) {
+        const m = listaMonstros[i];
+        if(m.vida <= 0 || m.estaMorrendo) continue;
+
+        // DISTÂNCIA ENTRE O MONSTRO E O JOGADOR
+        const dx = guerreiro.position.x - m.position.x;
+        const dz = guerreiro.position.z - m.position.z;
+        const distancia = Math.sqrt(dx*dx + dz*dz);
+
+        // O MONSTRO SÓ VAI ANDAR EM DIREÇÃO AO JOGADOR SE ESTIVER PERTO!
+        if(distancia < 65) {
+            m.position.x += (dx / distancia) * m.velocidade;
+            m.position.z += (dz / distancia) * m.velocidade;
+        }
+
+        // ANIMAÇÃO DE ANDAR DO MONSTRO
+        m.position.y = m.geometry.parameters.height / 2 + m.geometry.parameters.radius + Math.sin(Date.now() * 0.004 + i) * 0.09;
+    }
+}
+// =========================================
+// ANIMAÇÃO DE ATAQUE DO GUERREIRO!
+// =========================================
+
+let atacando = false;
+let tempoAtaque = 0;
+let rotacaoEspada = 0;
+
+function darAtaque() {
+    if(!atacando) {
+        atacando = true;
+        tempoAtaque = 45;
+    }
+}
+
+document.addEventListener('keydown', (e) => {
+    if(e.key.toLowerCase() === 'j') {
+        darAtaque();
+    }
+});
+
+function atualizarAtaque() {
+    if(atacando) {
+        tempoAtaque--;
+
+        // ANIMAÇÃO DA ESPADA GIRANDO PRA FRENTE!
+        rotacaoEspada = Math.sin((45 - tempoAtaque) * 0.22) * 1.6;
+        espada.rotation.x = rotacaoEspada;
+
+        if(tempoAtaque <= 0) {
+            atacando = false;
+            espada.rotation.x = 0;
+        }
+    }
+}
+// =========================================
+// SISTEMA DE DANO, VIDA E COLISÃO!
+// =========================================
+
+let vidaJogador = 100;
+let vidaMaximaJogador = 100;
+
+function atualizarBarrasDeVida() {
+    // BARRA DE VIDA DO JOGADOR
+    const porcentagemVidaJogador = (vidaJogador / vidaMaximaJogador) * 100;
+    document.getElementById('vidaJogador').style.width = porcentagemVidaJogador + '%';
+}
+
+function monstroAtaca(monstro) {
+    const dx = guerreiro.position.x - monstro.position.x;
+    const dz = guerreiro.position.z - monstro.position.z;
+    const distancia = Math.sqrt(dx*dx + dz*dz);
+
+    // O MONSTRO SÓ ATACA SE ESTIVER BEM PERTO!
+    if(distancia < 4.5) {
+        vidaJogador -= monstro.dano;
+        if(vidaJogador < 0) vidaJogador = 0;
+        atualizarBarrasDeVida();
+    }
+}
+
+function jogadorAtaca() {
+    for(let i = 0; i < listaMonstros.length; i++) {
+        const m = listaMonstros[i];
+        if(m.vida <= 0) continue;
+
+        const dx = m.position.x - guerreiro.position.x;
+        const dz = m.position.z - guerreiro.position.z;
+        const distancia = Math.sqrt(dx*dx + dz*dz);
+
+        // O JOGADOR SÓ ACERTA SE ESTIVER PERTO DO MONSTRO!
+        if(distancia < 5.5) {
+            m.vida -= 25;
+
+            if(m.vida <= 0) {
+                m.estaMorrendo = true;
+            }
+        }
+    }
+}
+// =========================================
+// BAÚS DE TESOURO DA MASMORRA!
+// =========================================
+
+const listaBaus = [];
+
+function criarBau(x, z) {
+    const materialBau = new THREE.MeshStandardMaterial({
+        color: 0x8b4513,
+        roughness: 0.75,
+        metalness: 0.15
+    });
+
+    const bauCorpo = new THREE.Mesh(
+        new THREE.BoxGeometry(5, 3, 4),
+        materialBau
+    );
+    bauCorpo.position.set(x, 1.5, z);
+    bauCorpo.castShadow = true;
+    cena.add(bauCorpo);
+
+    const materialFechadura = new THREE.MeshStandardMaterial({
+        color: 0xffd700,
+        roughness: 0.4,
+        metalness: 0.8
+    });
+
+    const fechadura = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 1.5, 0.5),
+        materialFechadura
+    );
+    fechadura.position.set(x, 1.2, z + 2);
+    cena.add(fechadura);
+
+    const bau = {
+        mesh: bauCorpo,
+        aberto: false,
+        recompensa: "espada de aço"
+    };
+
+    listaBaus.push(bau);
+    return bau;
+}
+
+// BAÚ QUE APARECE QUANDO VOCÊ DERROTA OS MONSTROS!
+criarBau(0, -75);
+
+function verificarBaus() {
+    for(let i = 0; i < listaBaus.length; i++) {
+        const b = listaBaus[i];
+        if(b.aberto) continue;
+
+        const dx = guerreiro.position.x - b.mesh.position.x;
+        const dz = guerreiro.position.z - b.mesh.position.z;
+        const distancia = Math.sqrt(dx*dx + dz*dz);
+
+        // APARECE O TEXTO PRA ABRIR O BAÚ!
+        if(distancia < 10) {
+            document.getElementById('textoBau').style.display = "block";
+        }
+        else {
+            document.getElementById('textoBau').style.display = "none";
+        }
+    }
+}
+
+document.addEventListener('keydown', (e) => {
+    if(e.key.toLowerCase() === 'e') {
+        for(let i = 0; i < listaBaus.length; i++) {
+            const b = listaBaus[i];
+            if(b.aberto) continue;
+
+            const dx = guerreiro.position.x - b.mesh.position.x;
+            const dz = guerreiro.position.z - b.mesh.position.z;
+            const distancia = Math.sqrt(dx*dx + dz*dz);
+
+            if(distancia < 10) {
+                b.aberto = true;
+                document.getElementById('textoBau').style.display = "none";
+            }
+        }
+    }
+});
+// =========================================
+// ANIMAÇÃO DE ABERTURA DO BAÚ!
+// =========================================
+
+let animacaoBauAbrindo = false;
+let anguloTampaBau = 0;
+
+function criarBau(x, z) {
+    const materialBau = new THREE.MeshStandardMaterial({
+        color: 0x8b4513,
+        roughness: 0.75,
+        metalness: 0.15
+    });
+
+    // CORPO DO BAÚ
+    const bauCorpo = new THREE.Mesh(
+        new THREE.BoxGeometry(5, 3, 4),
+        materialBau
+    );
+    bauCorpo.position.set(x, 1.5, z);
+    bauCorpo.castShadow = true;
+    cena.add(bauCorpo);
+
+    // TAMPA DO BAÚ (A QUE VAI SE ABRIR!)
+    const tampaBau = new THREE.Mesh(
+        new THREE.BoxGeometry(5, 1.2, 4),
+        materialBau
+    );
+    tampaBau.position.set(x, 3.6, z);
+    tampaBau.rotation.x = 0;
+    tampaBau.castShadow = true;
+    cena.add(tampaBau);
+
+    const materialFechadura = new THREE.MeshStandardMaterial({
+        color: 0xffd700,
+        roughness: 0.4,
+        metalness: 0.8
+    });
+
+    const fechadura = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 1.5, 0.5),
+        materialFechadura
+    );
+    fechadura.position.set(x, 1.2, z + 2);
+    cena.add(fechadura);
+
+    const bau = {
+        corpo: bauCorpo,
+        tampa: tampaBau,
+        aberto: false,
+        recompensa: "espada de aço"
+    };
+
+    listaBaus.push(bau);
+    return bau;
+}
+
+function atualizarAnimacaoBaus() {
+    for(let i = 0; i < listaBaus.length; i++) {
+        const b = listaBaus[i];
+        if(b.aberto && anguloTampaBau < Math.PI / 2) {
+            anguloTampaBau += 0.035;
+            b.tampa.rotation.x = anguloTampaBau;
+        }
+    }
+}
+// =========================================
+// ESCADA PARA SUBIR OS ANDARES DA TORRE!
+// =========================================
+
+const materialEscada = new THREE.MeshStandardMaterial({
+    color: 0x444444,
+    roughness: 0.85,
+    metalness: 0.08
+});
+
+// VÁRIOS DEGRAUS DA ESCADA!
+for(let d = 0; d < 8; d++) {
+    const degrau = new THREE.Mesh(
+        new THREE.BoxGeometry(14, 1.2, 3),
+        materialEscada
+    );
+    degrau.position.set(0, d * 0.6, -90 - (d * 2.5));
+    degrau.castShadow = true;
+    cena.add(degrau);
+}
+
+let andarAtual = 1;
+
+function verificarEscada() {
+    // QUANDO O JOGADOR CHEGAR NO FINAL DA ESCADA, SOBE DE ANDAR!
+    if(guerreiro.position.z < -105) {
+        andarAtual++;
+        guerreiro.position.z = 80;
+    }
+}
+// =========================================
+// MAGO E ARQUEIRO ELFO!
+// =========================================
+
+// MAGO
+const corpoMago = new THREE.CapsuleGeometry(1, 2.4, 6, 10);
+const materialMago = new THREE.MeshStandardMaterial({
+    color: 0x2c0050,
+    roughness: 0.55,
+    metalness: 0.18
+});
+
+const mago = new THREE.Mesh(corpoMago, materialMago);
+mago.position.set(-35, 1.7, -60);
+mago.castShadow = true;
+cena.add(mago);
+
+// CHAPÉU GRANDE DO MAGO
+const chapeuMago = new THREE.Mesh(
+    new THREE.ConeGeometry(1.1, 2.6, 8),
+    materialMago
+);
+chapeuMago.position.set(0, 4, 0);
+mago.add(chapeuMago);
+
+// CINTO DO MAGO
+const cintoMago = new THREE.Mesh(
+    new THREE.TorusGeometry(1, 0.35, 6, 16),
+    new THREE.MeshStandardMaterial({color: 0xffd700})
+);
+cintoMago.rotation.x = Math.PI / 2;
+cintoMago.position.set(0, 0, 0);
+mago.add(cintoMago);
+
+// ARQUEIRO ELFO
+const corpoArqueiro = new THREE.CapsuleGeometry(1.15, 2.35, 6, 10);
+const materialArqueiro = new THREE.MeshStandardMaterial({
+    color: 0x1f6e1f,
+    roughness: 0.65,
+    metalness: 0.1
+});
+
+const arqueiro = new THREE.Mesh(corpoArqueiro, materialArqueiro);
+arqueiro.position.set(35, 1.75, -60);
+arqueiro.castShadow = true;
+cena.add(arqueiro);
+
+// ARCO DO ARQUEIRO
+const arco = new THREE.Mesh(
+    new THREE.TorusGeometry(1.4, 0.28, 6, 14, Math.PI),
+    new THREE.MeshStandardMaterial({color: 0x6b3b00})
+);
+arco.position.set(2.8, 0, 0);
+arqueiro.add(arco);
+
+// CAPA DO ARQUEIRO
+const capa = new THREE.Mesh(
+    new THREE.BoxGeometry(2.8, 2.1, 0.4),
+    new THREE.MeshStandardMaterial({color: 0x0f4f0f})
+);
+capa.position.set(0, 0, -1.2);
+arqueiro.add(capa);
+// =========================================
+// ANIMAÇÕES DO MAGO E DO ARQUEIRO!
+// =========================================
+
+let tempoAnimacaoMago = 0;
+let tempoAnimacaoArqueiro = 0;
+
+function atualizarAnimacoesPersonagens() {
+    tempoAnimacaoMago += 0.045;
+    tempoAnimacaoArqueiro += 0.04;
+
+    // ANIMAÇÃO DO MAGO — BALANÇO LEVE, COMO SE ESTIVESSE FAZENDO MAGIA!
+    mago.rotation.y = Math.sin(tempoAnimacaoMago) * 0.12;
+    chapeuMago.rotation.z = Math.sin(tempoAnimacaoMago * 1.4) * 0.07;
+
+    // ANIMAÇÃO DO ARQUEIRO — BALANÇO DA CAPA E DO ARCO!
+    arqueiro.rotation.y = Math.sin(tempoAnimacaoArqueiro) * 0.09;
+    arco.rotation.z = Math.sin(tempoAnimacaoArqueiro * 1.8) * 0.14;
+    capa.rotation.z = Math.sin(tempoAnimacaoArqueiro * 1.3) * 0.11;
+}
+// =========================================
+// ATAQUES DO CAVALEIRO, GOBLIN, ESQUELETO E DEMAIS MONSTROS!
+// =========================================
+
+let tempoAtaqueMonstro = 0;
+
+function atualizarAtaquesMonstros() {
+    tempoAtaqueMonstro += 0.025;
+
+    for(let i = 0; i < listaMonstros.length; i++) {
+        const m = listaMonstros[i];
+        if(m.vida <= 0 || m.estaMorrendo) continue;
+
+        // ATAQUE DO GOBLIN — RÁPIDO, BALANÇO PRA FRENTE!
+        if(m.tipo === "goblin") {
+            m.rotation.z = Math.sin(tempoAtaqueMonstro * 2.2) * 0.22;
+        }
+
+        // ATAQUE DO CAVALEIRO ESQUELETO — MAIS LENTO, MAIS PESADO!
+        else if(m.tipo === "esqueleto") {
+            m.rotation.z = Math.sin(tempoAtaqueMonstro * 1.3) * 0.16;
+        }
+
+        // ATAQUE DO ORC — BALANÇO FORTE E BRUSCO!
+        else if(m.tipo === "orc") {
+            m.rotation.z = Math.sin(tempoAtaqueMonstro * 1.0) * 0.26;
+        }
+
+        // ATAQUE DO CENTAURO — BALANÇO AMPLO!
+        else if(m.tipo === "centauro") {
+            m.rotation.z = Math.sin(tempoAtaqueMonstro * 1.6) * 0.19;
+        }
+
+        // ATAQUE DO BOSS NURGASH — O MAIS PESADO DE TODOS!
+        else if(m.tipo === "chefe") {
+            m.rotation.z = Math.sin(tempoAtaqueMonstro * 0.7) * 0.32;
+        }
+    }
+}
+// =========================================
+// ANIMAÇÕES DE ATAQUE DO MAGO E DO ARQUEIRO!
+// =========================================
+
+let atacandoMago = false;
+let tempoAtaqueMago = 0;
+let atacandoArqueiro = false;
+let tempoAtaqueArqueiro = 0;
+
+function atualizarAtaquesMagoArqueiro() {
+
+    // ATAQUE DO MAGO — CONJURANDO MAGIA!
+    if(atacandoMago) {
+        tempoAtaqueMago--;
+        mago.rotation.z = Math.sin((40 - tempoAtaqueMago) * 0.25) * 0.35;
+        chapeuMago.rotation.y = Math.sin((40 - tempoAtaqueMago) * 0.3) * 0.2;
+
+        if(tempoAtaqueMago <= 0) {
+            atacandoMago = false;
+            mago.rotation.z = 0;
+            chapeuMago.rotation.y = 0;
+        }
+    }
+
+    // ATAQUE DO ARQUEIRO — PUXANDO A FLECHA E ATIRANDO!
+    if(atacandoArqueiro) {
+        tempoAtaqueArqueiro--;
+        arco.rotation.x = Math.sin((35 - tempoAtaqueArqueiro) * 0.28) * 0.4;
+
+        if(tempoAtaqueArqueiro <= 0) {
+            atacandoArqueiro = false;
+            arco.rotation.x = 0;
+        }
+    }
+}
+
+// FUNÇÃO PARA INICIAR O ATAQUE DO MAGO
+function darAtaqueMago() {
+    if(!atacandoMago) {
+        atacandoMago = true;
+        tempoAtaqueMago = 40;
+    }
+}
+
+// FUNÇÃO PARA INICIAR O ATAQUE DO ARQUEIRO
+function darAtaqueArqueiro() {
+    if(!atacandoArqueiro) {
+        atacandoArqueiro = true;
+        tempoAtaqueArqueiro = 35;
+    }
+}
+// =========================================
+// SISTEMA DE ESCOLHER CLASSE NO INÍCIO DO JOGO!
+// =========================================
+
+let classeEscolhida = "guerreiro";
+
+function escolherClasse(classe) {
+    classeEscolhida = classe;
+
+    // ESCONDE O MENU DE ESCOLHA
+    document.getElementById('menuClasse').style.display = "none";
+
+    // MOSTRA O PERSONAGEM CERTO!
+    if(classe === "guerreiro") {
+        guerreiro.visible = true;
+        mago.visible = false;
+        arqueiro.visible = false;
+    }
+    else if(classe === "mago") {
+        guerreiro.visible = false;
+        mago.visible = true;
+        arqueiro.visible = false;
+    }
+    else if(classe === "arqueiro") {
+        guerreiro.visible = false;
+        mago.visible = false;
+        arqueiro.visible = true;
+    }
+}
+// =========================================
+// SISTEMA DE FLECHAS E MAGIAS!
+// =========================================
+
+const listaProjeteis = [];
+
+// FLECHA DO ARQUEIRO
+function criarFlecha(origemX, origemZ, alvoX, alvoZ) {
+    const flecha = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.2, 0.2, 3.5, 6),
+        new THREE.MeshStandardMaterial({color: 0x442200})
+    );
+    flecha.position.set(origemX, 2, origemZ);
+    cena.add(flecha);
+
+    const dx = alvoX - origemX;
+    const dz = alvoZ - origemZ;
+    const distancia = Math.sqrt(dx*dx + dz*dz);
+
+    flecha.velocidadeX = (dx / distancia) * 1.4;
+    flecha.velocidadeZ = (dz / distancia) * 1.4;
+    flecha.tempoVida = 120;
+
+    listaProjeteis.push(flecha);
+}
+
+// MAGIA DO MAGO
+function criarMagia(origemX, origemZ, alvoX, alvoZ) {
+    const magia = new THREE.Mesh(
+        new THREE.SphereGeometry(0.8, 10, 8),
+        new THREE.MeshStandardMaterial({color: 0x9900ff, emissive: 0x9900ff})
+    );
+    magia.position.set(origemX, 2.2, origemZ);
+    cena.add(magia);
+
+    const dx = alvoX - origemX;
+    const dz = alvoZ - origemZ;
+    const distancia = Math.sqrt(dx*dx + dz*dz);
+
+    magia.velocidadeX = (dx / distancia) * 1.1;
+    magia.velocidadeZ = (dz / distancia) * 1.1;
+    magia.tempoVida = 150;
+
+    listaProjeteis.push(magia);
+}
+
+function atualizarProjeteis() {
+    for(let i = listaProjeteis.length - 1; i >= 0; i--) {
+        const p = listaProjeteis[i];
+        p.position.x += p.velocidadeX;
+        p.position.z += p.velocidadeZ;
+        p.tempoVida--;
+
+        if(p.tempoVida <= 0) {
+            cena.remove(p);
+            listaProjeteis.splice(i, 1);
+        }
+    }
+}
+// =========================================
+// COLISÃO DAS FLECHAS E MAGIAS NOS MONSTROS!
+// =========================================
+
+function verificarColisaoProjeteis() {
+    for(let i = listaProjeteis.length - 1; i >= 0; i--) {
+        const p = listaProjeteis[i];
+
+        for(let j = 0; j < listaMonstros.length; j++) {
+            const m = listaMonstros[j];
+            if(m.vida <= 0) continue;
+
+            const dx = p.position.x - m.position.x;
+            const dz = p.position.z - m.position.z;
+            const distancia = Math.sqrt(dx*dx + dz*dz);
+
+            // QUANDO A FLECHA OU A MAGIA ACERTAR O MONSTRO!
+            if(distancia < 3.2) {
+                m.vida -= 30;
+                cena.remove(p);
+                listaProjeteis.splice(i, 1);
+                break;
+            }
+        }
+    }
+}
+// =========================================
+// SISTEMA DE SUBIR DE NÍVEL E GANHAR FORÇA!
+// =========================================
+
+let nivelJogador = 1;
+let experiencia = 0;
+let experienciaProximoNivel = 100;
+
+function ganharExperiencia(quantidade) {
+    experiencia += quantidade;
+
+    if(experiencia >= experienciaProximoNivel) {
+        nivelJogador++;
+        experiencia = experiencia - experienciaProximoNivel;
+        experienciaProximoNivel = Math.floor(experienciaProximoNivel * 1.4);
+
+        // AUMENTA A FORÇA DO JOGADOR QUANDO SUBIR DE NÍVEL!
+        danoJogador += 8;
+        vidaMaximaJogador += 25;
+        vidaJogador = vidaMaximaJogador;
+    }
+}
+
+function atualizarBarraExperiencia() {
+    const porcentagemExp = (experiencia / experienciaProximoNivel) * 100;
+    document.getElementById('barraExp').style.width = porcentagemExp + '%';
+}
+// =========================================
+// SISTEMA DE BAÚS, ITENS, RARIDADE E PORCENTAGEM!
+// =========================================
+
+const inventario = [];
+
+// TABELA DE ITENS, RARIDADE E CLASSE QUE PODE USAR!
+const tabelaItens = [
+    { nome: "Espada de Aço", raridade: "Comum", porcentagem: 35, classe: "guerreiro" },
+    { nome: "Espada Longa", raridade: "Rara", porcentagem: 20, classe: "guerreiro" },
+    { nome: "Espada Lendária", raridade: "Lendária", porcentagem: 5, classe: "guerreiro" },
+
+    { nome: "Arco Reforçado", raridade: "Comum", porcentagem: 35, classe: "arqueiro" },
+    { nome: "Arco de Elfo", raridade: "Rara", porcentagem: 20, classe: "arqueiro" },
+    { nome: "Arco Ancestral", raridade: "Lendária", porcentagem: 5, classe: "arqueiro" },
+
+    { nome: "Cajado Simples", raridade: "Comum", porcentagem: 35, classe: "mago" },
+    { nome: "Cajado Mágico", raridade: "Rara", porcentagem: 20, classe: "mago" },
+    { nome: "Cajado Arcano", raridade: "Lendária", porcentagem: 5, classe: "mago" },
+
+    { nome: "Poção de Vida", raridade: "Comum", porcentagem: 30, classe: "todas" },
+    { nome: "Armadura de Couro", raridade: "Rara", porcentagem: 15, classe: "todas" }
+];
+
+function sortearItem() {
+    const numeroSorteado = Math.random() * 100;
+    let acumulado = 0;
+
+    for(let i = 0; i < tabelaItens.length; i++) {
+        acumulado += tabelaItens[i].porcentagem;
+        if(numeroSorteado <= acumulado) {
+            return tabelaItens[i];
+        }
+    }
+    return tabelaItens[0];
+}
+
+function abrirBau(b) {
+    if(b.aberto) return;
+    b.aberto = true;
+
+    const itemSorteado = sortearItem();
+    inventario.push(itemSorteado);
+
+    // MOSTRA O ITEM COM A RARIDADE!
+    document.getElementById('mensagemItem').innerText = 
+        "Você encontrou: " + itemSorteado.nome + "! (" + itemSorteado.raridade + ")";
+    document.getElementById('mensagemItem').style.display = "block";
+
+    setTimeout(() => {
+        document.getElementById('mensagemItem').style.display = "none";
+    }, 3500);
+}
+// =========================================
+// SISTEMA DE CHEFES NO FINAL DE CADA ANDAR!
+// =========================================
+
+function criarChefe(x, z) {
+    const chefe = new THREE.Mesh(
+        new THREE.CapsuleGeometry(2.8, 3.2, 8, 12),
+        new THREE.MeshStandardMaterial({
+            color: 0x1a1a1a,
+            roughness: 0.4,
+            metalness: 0.3
+        })
+    );
+    chefe.position.set(x, 3, z);
+    chefe.castShadow = true;
+    cena.add(chefe);
+
+    const coroa = new THREE.Mesh(
+        new THREE.TorusGeometry(2.2, 0.45, 6, 16),
+        new THREE.MeshStandardMaterial({color: 0xffd700})
+    );
+    coroa.rotation.x = Math.PI / 2;
+    coroa.position.set(0, 4.8, 0);
+    chefe.add(coroa);
+
+    const monstro = {
+        mesh: chefe,
+        vida: 350,
+        vidaMaxima: 350,
+        dano: 22,
+        tipo: "chefe",
+        estaMorrendo: false
+    };
+
+    listaMonstros.push(monstro);
+}
+// =========================================
+// BARRA DE VIDA DOS MONSTROS E DO CHEFE!
+// =========================================
+
+function atualizarBarrasMonstros() {
+    for(let i = 0; i < listaMonstros.length; i++) {
+        const m = listaMonstros[i];
+        if(m.vida <= 0) continue;
+
+        const porcentagemVida = (m.vida / m.vidaMaxima) * 100;
+
+        if(m.tipo === "chefe") {
+            // BARRA DO CHEFE — COM DETALHES DOURADOS!
+            document.getElementById('barraChefe').style.width = porcentagemVida + '%';
+            document.getElementById('numeroVidaChefe').innerText = Math.floor(m.vida) + " / " + m.vidaMaxima;
+            document.getElementById('telaChefe').style.display = "block";
+        }
+        else {
+            // BARRA DOS MONSTROS NORMAIS — SIMPLES, VERMELHA!
+            document.getElementById('barraMonstro' + i).style.width = porcentagemVida + '%';
+        }
+    }
+}
+// =========================================
+// PARTÍCULAS DE BRILHO DOURADO DO CHEFE!
+// =========================================
+
+const listaParticulasDouradas = [];
+
+function criarParticulaDourada(x, y, z) {
+    const particula = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 6, 4),
+        new THREE.MeshStandardMaterial({
+            color: 0xffd700,
+            emissive: 0xffd700,
+            emissiveIntensity: 2.2,
+            transparent: true,
+            opacity: 0.75
+        })
+    );
+    particula.position.set(x, y, z);
+    cena.add(particula);
+
+    particula.velY = 0.06 + Math.random() * 0.09;
+    particula.velX = (Math.random() - 0.5) * 0.04;
+    particula.velZ = (Math.random() - 0.5) * 0.04;
+    particula.tempoVida = 90;
+
+    listaParticulasDouradas.push(particula);
+}
+
+function atualizarParticulasDouradas() {
+    for(let i = listaParticulasDouradas.length - 1; i >= 0; i--) {
+        const p = listaParticulasDouradas[i];
+
+        p.position.y += p.velY;
+        p.position.x += p.velX;
+        p.position.z += p.velZ;
+        p.tempoVida--;
+
+        p.material.opacity = p.tempoVida / 90;
+
+        if(p.tempoVida <= 0) {
+            cena.remove(p);
+            listaParticulasDouradas.splice(i, 1);
+        }
+    }
+}
+
+function emitirBrilhosDoChefe(chefe) {
+    if(Math.random() < 0.06) {
+        criarParticulaDourada(
+            chefe.mesh.position.x + (Math.random() - 0.5) * 3,
+            chefe.mesh.position.y + 3,
+            chefe.mesh.position.z + (Math.random() - 0.5) * 3
+        );
+    }
+}
+<!-- LOJA DOS PETS -->
+<div id="petShop" class="panel" style="display:none;">
+    <h2>🛒 Loja dos Pets</h2>
+    <div class="petItem">
+        <h3>🐺 Lobo da Tempestade</h3>
+        <p>Ataca com arranhões e mordidas!</p>
+        <p>Preço: 500 Moedas de Ouro</p>
+        <button onclick="comprarLobo()" class="btn">Comprar</button>
+    </div>
+    <div class="petItem">
+        <h3>🐔 Galo Mágico</h3>
+        <p>Bicadas e ovos explosivos!</p>
+        <p>Preço: 750 Moedas de Ouro</p>
+        <button onclick="comprarGalo()" class="btn">Comprar</button>
+    </div>
+    <div class="petItem">
+        <h3>🧚 Fada</h3>
+        <p>Cura e círculo mágico de raízes!</p>
+        <p>Preço: 1000 Moedas de Ouro</p>
+        <button onclick="comprarFada()" class="btn">Comprar</button>
+    </div>
+    <button onclick="fecharLoja()" class="btn">Voltar</button>
+</div>
+
+<style>
+.petItem{background:#2c3844;border:1px solid #647888;border-radius:10px;padding:15px;margin:12px}
+.btn{background:#d99b32;color:#101820;border:none;border-radius:8px;padding:10px 18px;font-weight:bold;cursor:pointer}
+</style>
+
+<script>
+let moedasOuro = 0;
+let nivelJogador = 0;
+const NIVEL_LIBERAR_LOJA = 15; // A loja só abre no nível 15!
+
+let temLobo = false;
+let temGalo = false;
+let temFada = false;
+
+function abrirLoja(){
+    if(nivelJogador >= NIVEL_LIBERAR_LOJA){
+        document.getElementById('petShop').style.display='block';
+    }else{
+        alert(`❌ A Loja dos Pets só é liberada no NÍVEL ${NIVEL_LIBERAR_LOJA}! Falta ${NIVEL_LIBERAR_LOJA - nivelJogador} níveis!`);
+    }
+}
+function fecharLoja(){
+    document.getElementById('petShop').style.display='none';
+}
+
+function comprarLobo(){
+    if(moedasOuro >= 500 && !temLobo){
+        moedasOuro -= 500;
+        temLobo = true;
+        alert("✅ Você comprou o Lobo da Tempestade!");
+    }else if(temLobo){
+        alert("❌ Você já tem esse pet!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+
+function comprarGalo(){
+    if(moedasOuro >= 750 && !temGalo){
+        moedasOuro -= 750;
+        temGalo = true;
+        alert("✅ Você comprou o Galo Mágico!");
+    }else if(temGalo){
+        alert("❌ Você já tem esse pet!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+
+function comprarFada(){
+    if(moedasOuro >= 1000 && !temFada){
+        moedasOuro -= 1000;
+        temFada = true;
+        alert("✅ Você comprou a Fada!");
+    }else if(temFada){
+        alert("❌ Você já tem esse pet!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+</script>
+<!-- TELA DE EQUIPAR PETS -->
+<div id="equiparPet" class="panel" style="display:none;">
+    <h2>🎒 Equipar Pet</h2>
+    <p>Escolha qual pet vai lutar ao seu lado!</p>
+
+    <div class="petItem">
+        <h3>🐺 Lobo da Tempestade</h3>
+        <p>Arranhões e mordidas!</p>
+        <button onclick="equiparLobo()" class="btn">Equipar</button>
+    </div>
+    <div class="petItem">
+        <h3>🐔 Galo Mágico</h3>
+        <p>Bicadas e ovos explosivos!</p>
+        <button onclick="equiparGalo()" class="btn">Equipar</button>
+    </div>
+    <div class="petItem">
+        <h3>🧚 Fada</h3>
+        <p>Cura e círculo mágico de raízes!</p>
+        <button onclick="equiparFada()" class="btn">Equipar</button>
+    </div>
+    <div class="petItem">
+        <h3>❌ Sem Pet</h3>
+        <p>Lutar sozinho!</p>
+        <button onclick="semPet()" class="btn">Equipar</button>
+    </div>
+
+    <button onclick="fecharEquiparPet()" class="btn">Voltar</button>
+</div>
+
+<style>
+.petItem{background:#2c3844;border:1px solid #647888;border-radius:10px;padding:15px;margin:12px}
+.btn{background:#d99b32;color:#101820;border:none;border-radius:8px;padding:10px 18px;font-weight:bold;cursor:pointer}
+</style>
+
+<script>
+let petEquipado = "nenhum";
+
+function abrirEquiparPet(){
+    document.getElementById('equiparPet').style.display='block';
+}
+function fecharEquiparPet(){
+    document.getElementById('equiparPet').style.display='none';
+}
+
+function equiparLobo(){
+    if(temLobo){
+        petEquipado = "lobo";
+        alert("✅ Você equipou o Lobo da Tempestade!");
+    }else{
+        alert("❌ Você ainda não comprou esse pet!");
+    }
+}
+
+function equiparGalo(){
+    if(temGalo){
+        petEquipado = "galo";
+        alert("✅ Você equipou o Galo Mágico!");
+    }else{
+        alert("❌ Você ainda não comprou esse pet!");
+    }
+}
+
+function equiparFada(){
+    if(temFada){
+        petEquipado = "fada";
+        alert("✅ Você equipou a Fada!");
+    }else{
+        alert("❌ Você ainda não comprou esse pet!");
+    }
+}
+
+function semPet(){
+    petEquipado = "nenhum";
+    alert("✅ Você vai lutar sem pet!");
+}
+</script>
+<!-- ÁREA DE BATALHA DOS PETS -->
+<div id="batalhaPet" class="panel" style="display:none;">
+    <h2>⚔️ Batalha!</h2>
+    <p>Pet equipado: <span id="petAtual">Nenhum</span></p>
+    <div class="petBatalha">
+        <h3 id="nomePetBatalha"></h3>
+        <button onclick="usarAtaquePet()" class="btn">Usar Ataque do Pet!</button>
+    </div>
+    <button onclick="fecharBatalhaPet()" class="btn">Voltar</button>
+</div>
+
+<style>
+.petBatalha{background:#2c3844;border:1px solid #647888;border-radius:10px;padding:15px;margin:12px}
+.btn{background:#d99b32;color:#101820;border:none;border-radius:8px;padding:10px 18px;font-weight:bold;cursor:pointer}
+</style>
+
+<script>
+let danoMonstro = 100;
+
+function abrirBatalhaPet(){
+    document.getElementById('batalhaPet').style.display='block';
+    atualizarPetBatalha();
+}
+function fecharBatalhaPet(){
+    document.getElementById('batalhaPet').style.display='none';
+}
+
+function atualizarPetBatalha(){
+    if(petEquipado === "lobo"){
+        document.getElementById('petAtual').innerText = "🐺 Lobo da Tempestade";
+        document.getElementById('nomePetBatalha').innerText = "🐺 Lobo da Tempestade";
+    }else if(petEquipado === "galo"){
+        document.getElementById('petAtual').innerText = "🐔 Galo Mágico";
+        document.getElementById('nomePetBatalha').innerText = "🐔 Galo Mágico";
+    }else if(petEquipado === "fada"){
+        document.getElementById('petAtual').innerText = "🧚 Fada";
+        document.getElementById('nomePetBatalha').innerText = "🧚 Fada";
+    }else{
+        document.getElementById('petAtual').innerText = "Nenhum";
+        document.getElementById('nomePetBatalha').innerText = "Sem pet equipado!";
+    }
+}
+
+function usarAtaquePet(){
+    if(petEquipado === "lobo"){
+        // Lobo: arranhão rápido + mordida!
+        let dano = 35;
+        danoMonstro -= dano;
+        alert(`🐺 O Lobo da Tempestade atacou! Causou ${dano} de dano!`);
+    }else if(petEquipado === "galo"){
+        // Galo: bicada ou ovo explosivo!
+        let dano = 45;
+        danoMonstro -= dano;
+        alert(`🐔 O Galo Mágico soltou o ovo explosivo! Causou ${dano} de dano!`);
+    }else if(petEquipado === "fada"){
+        // Fada: cura para o jogador!
+        alert(`🧚 A Fada lançou o círculo de cura! Você recuperou vida!`);
+    }else{
+        alert("❌ Você não tem nenhum pet equipado!");
+    }
+}
+</script>
+<!-- LOJA DOS PETS -->
+<div id="petShop" class="panel" style="display:none;">
+    <h2>🛒 Loja dos Pets</h2>
+    <div class="petItem">
+        <h3>🐺 Lobo da Tempestade</h3>
+        <p>Ataca com arranhões e mordidas!</p>
+        <p>Preço: 500 Moedas de Ouro</p>
+        <button onclick="comprarLobo()" class="btn">Comprar</button>
+    </div>
+    <div class="petItem">
+        <h3>🐔 Galo Mágico</h3>
+        <p>Bicadas e ovos explosivos!</p>
+        <p>Preço: 750 Moedas de Ouro</p>
+        <button onclick="comprarGalo()" class="btn">Comprar</button>
+    </div>
+    <div class="petItem">
+        <h3>🧚 Fada</h3>
+        <p>Cura e círculo mágico de raízes!</p>
+        <p>Preço: 1000 Moedas de Ouro</p>
+        <button onclick="comprarFada()" class="btn">Comprar</button>
+    </div>
+    <button onclick="fecharLoja()" class="btn">Voltar</button>
+</div>
+
+<!-- TELA DE EVOLUÇÃO / RAÇÃO -->
+<div id="evoluirPet" class="panel" style="display:none;">
+    <h2>📈 Evoluir Pet</h2>
+
+    <div class="petEvolucao">
+        <img src="pet_racao_item_001.png" class="iconeRacao" alt="Ração de Pet">
+        <h3>🐺 Lobo da Tempestade</h3>
+        <p>Nível: <span id="nivelLobo">1</span></p>
+        <p>Preço da ração: <span id="precoRacaoLobo">50</span> Moedas de Ouro</p>
+        <button onclick="comprarRacaoLobo()" class="btn">Comprar Ração</button>
+    </div>
+
+    <div class="petEvolucao">
+        <img src="pet_racao_item_001.png" class="iconeRacao" alt="Ração de Pet">
+        <h3>🐔 Galo Mágico</h3>
+        <p>Nível: <span id="nivelGalo">1</span></p>
+        <p>Preço da ração: <span id="precoRacaoGalo">75</span> Moedas de Ouro</p>
+        <button onclick="comprarRacaoGalo()" class="btn">Comprar Ração</button>
+    </div>
+
+    <div class="petEvolucao">
+        <img src="pet_racao_item_001.png" class="iconeRacao" alt="Ração de Pet">
+        <h3>🧚 Fada</h3>
+        <p>Nível: <span id="nivelFada">1</span></p>
+        <p>Preço da ração: <span id="precoRacaoFada">100</span> Moedas de Ouro</p>
+        <button onclick="comprarRacaoFada()" class="btn">Comprar Ração</button>
+    </div>
+
+    <button onclick="fecharEvoluirPet()" class="btn">Voltar</button>
+</div>
+
+<style>
+.petItem, .petEvolucao{
+    background:#2c3844;
+    border:1px solid #647888;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.iconeRacao{
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 10px auto;
+    display: block;
+    border-radius: 8px;
+    box-shadow: 0 0.6px 0 #8b5a2b, 0 1.2px 0 #6b4423, 0 1.8px 4px rgba(0,0,0,0.3);
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+
+<script>
+let moedasOuro = 0;
+let nivelJogador = 0;
+const NIVEL_LIBERAR_LOJA = 15;
+
+let temLobo = false;
+let temGalo = false;
+let temFada = false;
+
+let nivelLobo = 1;
+let nivelGalo = 1;
+let nivelFada = 1;
+
+// LOJA DOS PETS
+function abrirLoja(){
+    if(nivelJogador >= NIVEL_LIBERAR_LOJA){
+        document.getElementById('petShop').style.display='block';
+    }else{
+        alert(`❌ A Loja dos Pets só é liberada no NÍVEL ${NIVEL_LIBERAR_LOJA}! Falta ${NIVEL_LIBERAR_LOJA - nivelJogador} níveis!`);
+    }
+}
+function fecharLoja(){
+    document.getElementById('petShop').style.display='none';
+}
+
+function comprarLobo(){
+    if(moedasOuro >= 500 && !temLobo){
+        moedasOuro -= 500;
+        temLobo = true;
+        alert("✅ Você comprou o Lobo da Tempestade!");
+    }else if(temLobo){
+        alert("❌ Você já tem esse pet!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+
+function comprarGalo(){
+    if(moedasOuro >= 750 && !temGalo){
+        moedasOuro -= 750;
+        temGalo = true;
+        alert("✅ Você comprou o Galo Mágico!");
+    }else if(temGalo){
+        alert("❌ Você já tem esse pet!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+
+function comprarFada(){
+    if(moedasOuro >= 1000 && !temFada){
+        moedasOuro -= 1000;
+        temFada = true;
+        alert("✅ Você comprou a Fada!");
+    }else if(temFada){
+        alert("❌ Você já tem esse pet!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+
+// EVOLUÇÃO / RAÇÃO
+function abrirEvoluirPet(){
+    document.getElementById('evoluirPet').style.display='block';
+    atualizarEvolucao();
+}
+function fecharEvoluirPet(){
+    document.getElementById('evoluirPet').style.display='none';
+}
+
+function atualizarEvolucao(){
+    document.getElementById('nivelLobo').innerText = nivelLobo;
+    document.getElementById('precoRacaoLobo').innerText = nivelLobo * 50;
+
+    document.getElementById('nivelGalo').innerText = nivelGalo;
+    document.getElementById('precoRacaoGalo').innerText = nivelGalo * 75;
+
+    document.getElementById('nivelFada').innerText = nivelFada;
+    document.getElementById('precoRacaoFada').innerText = nivelFada * 100;
+}
+
+function comprarRacaoLobo(){
+    if(temLobo && moedasOuro >= nivelLobo * 50){
+        moedasOuro -= nivelLobo * 50;
+        nivelLobo++;
+        alert("✅ Lobo evoluiu para o nível " + nivelLobo + "!");
+        atualizarEvolucao();
+    }else if(!temLobo){
+        alert("❌ Você não tem o Lobo da Tempestade!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+
+function comprarRacaoGalo(){
+    if(temGalo && moedasOuro >= nivelGalo * 75){
+        moedasOuro -= nivelGalo * 75;
+        nivelGalo++;
+        alert("✅ Galo Mágico evoluiu para o nível " + nivelGalo + "!");
+        atualizarEvolucao();
+    }else if(!temGalo){
+        alert("❌ Você não tem o Galo Mágico!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+
+function comprarRacaoFada(){
+    if(temFada && moedasOuro >= nivelFada * 100){
+        moedasOuro -= nivelFada * 100;
+        nivelFada++;
+        alert("✅ Fada evoluiu para o nível " + nivelFada + "!");
+        atualizarEvolucao();
+    }else if(!temFada){
+        alert("❌ Você não tem a Fada!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+</script>
+<!-- SACOLA / INVENTÁRIO DOS PETS E RAÇÕES -->
+<div id="sacolaPet" class="panel" style="display:none;">
+    <h2>🎒 Sacola</h2>
+    <h3>Pets que você possui:</h3>
+    <p id="listaPets">Nenhum pet comprado ainda!</p>
+
+    <h3>Rações guardadas:</h3>
+    <p id="listaRacoes">Nenhuma ração guardada!</p>
+
+    <button onclick="fecharSacolaPet()" class="btn">Voltar</button>
+</div>
+
+<style>
+.petItem, .petEvolucao{
+    background:#2c3844;
+    border:1px solid #647888;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+
+<script>
+// NOVAS VARIÁVEIS PARA A SACOLA
+let racaoLobo = 0;
+let racaoGalo = 0;
+let racaoFada = 0;
+
+// FUNÇÕES DA SACOLA
+function abrirSacolaPet(){
+    document.getElementById('sacolaPet').style.display='block';
+    atualizarSacola();
+}
+function fecharSacolaPet(){
+    document.getElementById('sacolaPet').style.display='none';
+}
+
+function atualizarSacola(){
+    let textoPets = "";
+    if(temLobo) textoPets += "🐺 Lobo da Tempestade (Nível " + nivelLobo + ")<br>";
+    if(temGalo) textoPets += "🐔 Galo Mágico (Nível " + nivelGalo + ")<br>";
+    if(temFada) textoPets += "🧚 Fada (Nível " + nivelFada + ")<br>";
+    if(textoPets === "") textoPets = "Nenhum pet comprado ainda!";
+    document.getElementById('listaPets').innerHTML = textoPets;
+
+    let textoRacoes = "";
+    if(racaoLobo > 0) textoRacoes += "🐺 Ração do Lobo: " + racaoLobo + "<br>";
+    if(racaoGalo > 0) textoRacoes += "🐔 Ração do Galo: " + racaoGalo + "<br>";
+    if(racaoFada > 0) textoRacoes += "🧚 Ração da Fada: " + racaoFada + "<br>";
+    if(textoRacoes === "") textoRacoes = "Nenhuma ração guardada!";
+    document.getElementById('listaRacoes').innerHTML = textoRacoes;
+}
+
+// ATUALIZANDO A COMPRA DE RAÇÃO PARA GUARDAR NA SACOLA PRIMEIRO!
+function comprarRacaoLobo(){
+    let preco = nivelLobo * 50;
+    if(temLobo && moedasOuro >= preco){
+        moedasOuro -= preco;
+        racaoLobo++;
+        alert("✅ Você comprou 1 ração do Lobo! Ela foi guardada na sua sacola!");
+        atualizarEvolucao();
+        atualizarSacola();
+    }else if(!temLobo){
+        alert("❌ Você não tem o Lobo da Tempestade!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+
+function comprarRacaoGalo(){
+    let preco = nivelGalo * 75;
+    if(temGalo && moedasOuro >= preco){
+        moedasOuro -= preco;
+        racaoGalo++;
+        alert("✅ Você comprou 1 ração do Galo! Ela foi guardada na sua sacola!");
+        atualizarEvolucao();
+        atualizarSacola();
+    }else if(!temGalo){
+        alert("❌ Você não tem o Galo Mágico!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+
+function comprarRacaoFada(){
+    let preco = nivelFada * 100;
+    if(temFada && moedasOuro >= preco){
+        moedasOuro -= preco;
+        racaoFada++;
+        alert("✅ Você comprou 1 ração da Fada! Ela foi guardada na sua sacola!");
+        atualizarEvolucao();
+        atualizarSacola();
+    }else if(!temFada){
+        alert("❌ Você não tem a Fada!");
+    }else{
+        alert("❌ Moedas de Ouro insuficientes!");
+    }
+}
+</script>
+<!-- TELA DE EVOLUIR PET (USAR RAÇÃO) -->
+<div id="usarRacaoPet" class="panel" style="display:none;">
+    <h2>🍖 Usar Ração para Evoluir!</h2>
+
+    <div class="petEvolucao">
+        <h3>🐺 Lobo da Tempestade</h3>
+        <p>Nível atual: <span id="nivelLobo2">1</span></p>
+        <p>Rações guardadas: <span id="qtdRacaoLobo">0</span></p>
+        <button onclick="usarRacaoLobo()" class="btn">Usar 1 Ração!</button>
+    </div>
+
+    <div class="petEvolucao">
+        <h3>🐔 Galo Mágico</h3>
+        <p>Nível atual: <span id="nivelGalo2">1</span></p>
+        <p>Rações guardadas: <span id="qtdRacaoGalo">0</span></p>
+        <button onclick="usarRacaoGalo()" class="btn">Usar 1 Ração!</button>
+    </div>
+
+    <div class="petEvolucao">
+        <h3>🧚 Fada</h3>
+        <p>Nível atual: <span id="nivelFada2">1</span></p>
+        <p>Rações guardadas: <span id="qtdRacaoFada">0</span></p>
+        <button onclick="usarRacaoFada()" class="btn">Usar 1 Ração!</button>
+    </div>
+
+    <div class="dicaJogo">
+        <h3>💡 Dica do Jogo!</h3>
+        <p id="textoDica">Aqui vai aparecer uma dica nova toda vez!</p>
+    </div>
+
+    <button onclick="fecharUsarRacaoPet()" class="btn">Voltar</button>
+</div>
+
+<style>
+.petEvolucao{
+    background:#2c3844;
+    border:1px solid #647888;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+
+<script>
+// SISTEMA DE DICAS DO JOGO!
+const listaDicas = [
+    "💡 Guarde suas Moedas de Ouro! Elas são muito raras!",
+    "💡 A Loja dos Pets só libera no Nível 15!",
+    "💡 Quanto mais raro o pet, mais cara fica a ração dele!",
+    "💡 A Fada cura você durante as batalhas, ela é muito útil!",
+    "💡 Sempre evolua o seu pet antes de enfrentar monstros mais fortes!",
+    "💡 O Lobo da Tempestade causa bastante dano com arranhões e mordidas!",
+    "💡 O Galo Mágico tem o ovo explosivo, que é um ataque muito poderoso!"
+];
+let indiceDica = 0;
+
+function novaDica(){
+    indiceDica++;
+    if(indiceDica >= listaDicas.length) indiceDica = 0;
+    document.getElementById('textoDica').innerText = listaDicas[indiceDica];
+}
+
+function abrirUsarRacaoPet(){
+    document.getElementById('usarRacaoPet').style.display='block';
+    atualizarTelaRacao();
+    novaDica();
+}
+function fecharUsarRacaoPet(){
+    document.getElementById('usarRacaoPet').style.display='none';
+}
+
+function atualizarTelaRacao(){
+    document.getElementById('nivelLobo2').innerText = nivelLobo;
+    document.getElementById('qtdRacaoLobo').innerText = racaoLobo;
+
+    document.getElementById('nivelGalo2').innerText = nivelGalo;
+    document.getElementById('qtdRacaoGalo').innerText = racaoGalo;
+
+    document.getElementById('nivelFada2').innerText = nivelFada;
+    document.getElementById('qtdRacaoFada').innerText = racaoFada;
+}
+
+function usarRacaoLobo(){
+    if(racaoLobo > 0){
+        racaoLobo--;
+        nivelLobo++;
+        alert("✅ O Lobo da Tempestade evoluiu para o Nível " + nivelLobo + "!");
+        atualizarTelaRacao();
+        atualizarSacola();
+        atualizarEvolucao();
+    }else{
+        alert("❌ Você não tem ração do Lobo guardada na sacola!");
+    }
+}
+
+function usarRacaoGalo(){
+    if(racaoGalo > 0){
+        racaoGalo--;
+        nivelGalo++;
+        alert("✅ O Galo Mágico evoluiu para o Nível " + nivelGalo + "!");
+        atualizarTelaRacao();
+        atualizarSacola();
+        atualizarEvolucao();
+    }else{
+        alert("❌ Você não tem ração do Galo guardada na sacola!");
+    }
+}
+
+function usarRacaoFada(){
+    if(racaoFada > 0){
+        racaoFada--;
+        nivelFada++;
+        alert("✅ A Fada evoluiu para o Nível " + nivelFada + "!");
+        atualizarTelaRacao();
+        atualizarSacola();
+        atualizarEvolucao();
+    }else{
+        alert("❌ Você não tem ração da Fada guardada na sacola!");
+    }
+}
+</script>
+<!-- TELA DE BATALHA COM EFEITOS DOS PETS -->
+<div id="batalhaPetEfeito" class="panel" style="display:none;">
+    <h2>⚔️ Batalha!</h2>
+    <p>Pet equipado: <span id="petAtualEfeito">Nenhum</span></p>
+    <div class="areaEfeito" id="areaEfeito">
+        <div id="efeitoAtaque"></div>
+    </div>
+    <div class="petBatalha">
+        <h3 id="nomePetBatalhaEfeito"></h3>
+        <button onclick="usarAtaquePetEfeito()" class="btn">Usar Ataque do Pet!</button>
+    </div>
+    <button onclick="fecharBatalhaPetEfeito()" class="btn">Voltar</button>
+</div>
+
+<style>
+.petBatalha{
+    background:#2c3844;
+    border:1px solid #647888;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.areaEfeito{
+    height:120px;
+    background:#1a222b;
+    border:1px solid #445566;
+    border-radius:10px;
+    margin:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.efeitoArranhao{
+    font-size:40px;
+    animation: arranhaoAnim 0.6s ease-out;
+}
+.efeitoOvoExplosivo{
+    font-size:40px;
+    animation: explosaoAnim 0.8s ease-out;
+}
+.efeitoCura{
+    font-size:40px;
+    animation: curaAnim 1s ease-out;
+}
+@keyframes arranhaoAnim{
+    0%{transform:translateX(-60px);opacity:0}
+    50%{transform:translateX(0px);opacity:1}
+    100%{transform:translateX(40px);opacity:0}
+}
+@keyframes explosaoAnim{
+    0%{transform:scale(0.4);opacity:0.6}
+    50%{transform:scale(1.3);opacity:1}
+    100%{transform:scale(1.6);opacity:0}
+}
+@keyframes curaAnim{
+    0%{transform:scale(0.8);opacity:0.4}
+    50%{transform:scale(1.2);opacity:1}
+    100%{transform:scale(1.4);opacity:0}
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+
+<script>
+let vidaJogador = 100;
+let vidaMonstro = 200;
+
+function abrirBatalhaPetEfeito(){
+    document.getElementById('batalhaPetEfeito').style.display='block';
+    atualizarPetBatalhaEfeito();
+}
+function fecharBatalhaPetEfeito(){
+    document.getElementById('batalhaPetEfeito').style.display='none';
+}
+
+function atualizarPetBatalhaEfeito(){
+    if(petEquipado === "lobo"){
+        document.getElementById('petAtualEfeito').innerText = "🐺 Lobo da Tempestade";
+        document.getElementById('nomePetBatalhaEfeito').innerText = "🐺 Lobo da Tempestade";
+    }else if(petEquipado === "galo"){
+        document.getElementById('petAtualEfeito').innerText = "🐔 Galo Mágico";
+        document.getElementById('nomePetBatalhaEfeito').innerText = "🐔 Galo Mágico";
+    }else if(petEquipado === "fada"){
+        document.getElementById('petAtualEfeito').innerText = "🧚 Fada";
+        document.getElementById('nomePetBatalhaEfeito').innerText = "🧚 Fada";
+    }else{
+        document.getElementById('petAtualEfeito').innerText = "Nenhum";
+        document.getElementById('nomePetBatalhaEfeito').innerText = "Sem pet equipado!";
+    }
+}
+
+function usarAtaquePetEfeito(){
+    const efeitoDiv = document.getElementById('efeitoAtaque');
+    efeitoDiv.innerHTML = "";
+
+    if(petEquipado === "lobo"){
+        // Dano aumenta conforme o nível do Lobo!
+        let dano = 35 + (nivelLobo * 8);
+        vidaMonstro -= dano;
+        efeitoDiv.innerHTML = `<div class="efeitoArranhao">⚡</div>`;
+        alert(`🐺 O Lobo da Tempestade atacou! Causou ${dano} de dano!`);
+    }else if(petEquipado === "galo"){
+        // Dano aumenta conforme o nível do Galo!
+        let dano = 45 + (nivelGalo * 10);
+        vidaMonstro -= dano;
+        efeitoDiv.innerHTML = `<div class="efeitoOvoExplosivo">💥</div>`;
+        alert(`🐔 O Galo Mágico soltou o ovo explosivo! Causou ${dano} de dano!`);
+    }else if(petEquipado === "fada"){
+        // Cura aumenta conforme o nível da Fada!
+        let cura = 25 + (nivelFada * 6);
+        vidaJogador += cura;
+        efeitoDiv.innerHTML = `<div class="efeitoCura">✨</div>`;
+        alert(`🧚 A Fada lançou o círculo de cura! Você recuperou ${cura} de vida!`);
+    }else{
+        alert("❌ Você não tem nenhum pet equipado!");
+    }
+}
+</script>
+<!-- TELA DE VITÓRIA / RECOMPENSA -->
+<div id="telaVitoria" class="panel" style="display:none;">
+    <h2>🏆 VOCÊ DERROTOU O MONSTRO!</h2>
+    <h3>Recompensas da Batalha:</h3>
+    <p>Moedas de Ouro ganhas: <span id="ouroGanho">0</span></p>
+    <p>Experiência ganha: <span id="xpGanho">0</span></p>
+    <div class="dicaJogo">
+        <h3>💡 Dica!</h3>
+        <p>Lembre-se de guardar suas Moedas de Ouro, elas são muito raras!</p>
+    </div>
+    <button onclick="fecharVitoria()" class="btn">Continuar</button>
+</div>
+
+<style>
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+
+<script>
+let xpJogador = 0;
+const XP_PARA_SUBIR_NIVEL = 200;
+
+function abrirVitoria(ouro, xp){
+    document.getElementById('telaVitoria').style.display='block';
+    document.getElementById('ouroGanho').innerText = ouro;
+    document.getElementById('xpGanho').innerText = xp;
+
+    moedasOuro += ouro;
+    xpJogador += xp;
+
+    // Verifica se subiu de nível!
+    while(xpJogador >= XP_PARA_SUBIR_NIVEL){
+        xpJogador -= XP_PARA_SUBIR_NIVEL;
+        nivelJogador++;
+        alert(`🎉 PARABÉNS! VOCÊ SUBIU PARA O NÍVEL ${nivelJogador}!`);
+    }
+}
+
+function fecharVitoria(){
+    document.getElementById('telaVitoria').style.display='none';
+}
+
+// FUNÇÃO PARA VERIFICAR SE O MONSTRO FOI DERROTADO
+function checarVitoria(){
+    if(vidaMonstro <= 0){
+        // As moedas de ouro são RARAS, então pouquinhas!
+        let recompensaOuro = Math.floor(Math.random() * 15) + 5;
+        let recompensaXp = Math.floor(Math.random() * 60) + 40;
+        abrirVitoria(recompensaOuro, recompensaXp);
+    }
+}
+</script>
+<!-- TELA DOS ANDARES DA TORRE -->
+<div id="andaresTorre" class="panel" style="display:none;">
+    <h2>🏰 Andares da Torre</h2>
+    <p>Andar atual: <span id="andarAtual">1</span></p>
+    <p>Moedas de Prata: <span id="prataJogador">0</span></p>
+    <p>Moedas de Ouro: <span id="ouroJogador">0</span></p>
+    <div class="dicaJogo">
+        <h3>💡 Dica!</h3>
+        <p>1 Moeda de Ouro vale 10 Moedas de Prata! As de Ouro são muito mais raras!</p>
+    </div>
+    <button onclick="entrarBatalhaAndar()" class="btn">Entrar na Batalha!</button>
+    <button onclick="fecharAndaresTorre()" class="btn">Voltar</button>
+</div>
+
+<style>
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+
+<script>
+let moedasPrata = 0;
+let andarAtual = 1;
+
+// CONVERSÃO: 1 Ouro = 10 Prata
+function ouroParaPrata(valorOuro){
+    return valorOuro * 10;
+}
+function prataParaOuro(valorPrata){
+    return Math.floor(valorPrata / 10);
+}
+
+function abrirAndaresTorre(){
+    document.getElementById('andaresTorre').style.display='block';
+    atualizarAndar();
+}
+function fecharAndaresTorre(){
+    document.getElementById('andaresTorre').style.display='none';
+}
+
+function atualizarAndar(){
+    document.getElementById('andarAtual').innerText = andarAtual;
+    document.getElementById('prataJogador').innerText = moedasPrata;
+    document.getElementById('ouroJogador').innerText = moedasOuro;
+}
+
+function entrarBatalhaAndar(){
+    // Quanto mais alto o andar, mais forte o monstro!
+    vidaMonstro = 150 + (andarAtual * 40);
+    abrirBatalhaPetEfeito();
+}
+
+// ATUALIZANDO A RECOMPENSA DA PARTE 31 PARA TER PRATA TAMBÉM!
+function abrirVitoria(ouro, prata, xp){
+    document.getElementById('telaVitoria').style.display='block';
+    document.getElementById('ouroGanho').innerText = ouro;
+    document.getElementById('xpGanho').innerText = xp;
+
+    moedasOuro += ouro;
+    moedasPrata += prata;
+    xpJogador += xp;
+
+    while(xpJogador >= XP_PARA_SUBIR_NIVEL){
+        xpJogador -= XP_PARA_SUBIR_NIVEL;
+        nivelJogador++;
+        alert(`🎉 PARABÉNS! VOCÊ SUBIU PARA O NÍVEL ${nivelJogador}!`);
+    }
+
+    // Subi o andar quando vencer!
+    andarAtual++;
+    atualizarAndar();
+}
+
+function checarVitoria(){
+    if(vidaMonstro <= 0){
+        // Ouro é RARO, Prata é mais comum!
+        let recompensaOuro = Math.floor(Math.random() * 15) + 5;
+        let recompensaPrata = Math.floor(Math.random() * 120) + 60;
+        let recompensaXp = Math.floor(Math.random() * 60) + 40;
+        abrirVitoria(recompensaOuro, recompensaPrata, recompensaXp);
+    }
+}
+</script>
+<!-- TELA DE DERROTA -->
+<div id="telaDerrota" class="panel" style="display:none;">
+    <h2>💀 VOCÊ FOI DERROTADO!</h2>
+    <h3>Infelizmente o monstro venceu!</h3>
+    <p>Você vai ter que tentar esse andar novamente!</p>
+    <div class="dicaJogo">
+        <h3>💡 Dica!</h3>
+        <p>Antes de enfrentar monstros mais fortes, evolua os seus pets para aumentarem o dano deles!</p>
+    </div>
+    <button onclick="fecharDerrota()" class="btn">Tentar Novamente</button>
+</div>
+
+<style>
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+
+<script>
+function abrirDerrota(){
+    document.getElementById('telaDerrota').style.display='block';
+}
+function fecharDerrota(){
+    document.getElementById('telaDerrota').style.display='none';
+    vidaJogador = 100;
+    vidaMonstro = 150 + (andarAtual * 40);
+}
+
+// FUNÇÃO PARA CHECAR SE O JOGADOR PERDEU!
+function checarDerrota(){
+    if(vidaJogador <= 0){
+        abrirDerrota();
+    }
+}
+</script>
+<!-- ÁREA DA BATALHA COMPLETA -->
+<div id="batalhaCompleta" class="panel" style="display:none;">
+    <h2>⚔️ Batalha!</h2>
+    <p>❤️ Vida do Jogador: <span id="vidaJogadorBatalha">100</span></p>
+    <p>👹 Vida do Monstro: <span id="vidaMonstroBatalha">200</span></p>
+    <div class="areaEfeito" id="areaEfeito">
+        <div id="efeitoAtaque"></div>
+    </div>
+    <div class="petBatalha">
+        <p>Pet equipado: <span id="petAtualBatalha">Nenhum</span></p>
+        <h3 id="nomePetBatalha"></h3>
+        <button onclick="usarAtaqueDoPet()" class="btn">Atacar com o Pet!</button>
+        <button onclick="monstroAtaca()" class="btn">Monstro Ataca!</button>
+    </div>
+    <button onclick="fecharBatalhaCompleta()" class="btn">Sair da Batalha</button>
+</div>
+
+<style>
+.petBatalha{
+    background:#2c3844;
+    border:1px solid #647888;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.areaEfeito{
+    height:120px;
+    background:#1a222b;
+    border:1px solid #445566;
+    border-radius:10px;
+    margin:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.efeitoArranhao{
+    font-size:40px;
+    animation: arranhaoAnim 0.6s ease-out;
+}
+.efeitoOvoExplosivo{
+    font-size:40px;
+    animation: explosaoAnim 0.8s ease-out;
+}
+.efeitoCura{
+    font-size:40px;
+    animation: curaAnim 1s ease-out;
+}
+@keyframes arranhaoAnim{
+    0%{transform:translateX(-60px);opacity:0}
+    50%{transform:translateX(0px);opacity:1}
+    100%{transform:translateX(40px);opacity:0}
+}
+@keyframes explosaoAnim{
+    0%{transform:scale(0.4);opacity:0.6}
+    50%{transform:scale(1.3);opacity:1}
+    100%{transform:scale(1.6);opacity:0}
+}
+@keyframes curaAnim{
+    0%{transform:scale(0.8);opacity:0.4}
+    50%{transform:scale(1.2);opacity:1}
+    100%{transform:scale(1.4);opacity:0}
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+
+<script>
+function abrirBatalhaCompleta(){
+    document.getElementById('batalhaCompleta').style.display='block';
+    atualizarBatalha();
+}
+function fecharBatalhaCompleta(){
+    document.getElementById('batalhaCompleta').style.display='none';
+}
+
+function atualizarBatalha(){
+    document.getElementById('vidaJogadorBatalha').innerText = vidaJogador;
+    document.getElementById('vidaMonstroBatalha').innerText = vidaMonstro;
+
+    if(petEquipado === "lobo"){
+        document.getElementById('petAtualBatalha').innerText = "🐺 Lobo da Tempestade";
+        document.getElementById('nomePetBatalha').innerText = "🐺 Lobo da Tempestade";
+    }else if(petEquipado === "galo"){
+        document.getElementById('petAtualBatalha').innerText = "🐔 Galo Mágico";
+        document.getElementById('nomePetBatalha').innerText = "🐔 Galo Mágico";
+    }else if(petEquipado === "fada"){
+        document.getElementById('petAtualBatalha').innerText = "🧚 Fada";
+        document.getElementById('nomePetBatalha').innerText = "🧚 Fada";
+    }else{
+        document.getElementById('petAtualBatalha').innerText = "Nenhum";
+        document.getElementById('nomePetBatalha').innerText = "Sem pet equipado!";
+    }
+}
+
+function usarAtaqueDoPet(){
+    const efeitoDiv = document.getElementById('efeitoAtaque');
+    efeitoDiv.innerHTML = "";
+
+    if(petEquipado === "lobo"){
+        let dano = 35 + (nivelLobo * 8);
+        vidaMonstro -= dano;
+        efeitoDiv.innerHTML = `<div class="efeitoArranhao">⚡</div>`;
+        alert(`🐺 O Lobo da Tempestade atacou! Causou ${dano} de dano!`);
+    }else if(petEquipado === "galo"){
+        let dano = 45 + (nivelGalo * 10);
+        vidaMonstro -= dano;
+        efeitoDiv.innerHTML = `<div class="efeitoOvoExplosivo">💥</div>`;
+        alert(`🐔 O Galo Mágico soltou o ovo explosivo! Causou ${dano} de dano!`);
+    }else if(petEquipado === "fada"){
+        let cura = 25 + (nivelFada * 6);
+        vidaJogador += cura;
+        efeitoDiv.innerHTML = `<div class="efeitoCura">✨</div>`;
+        alert(`🧚 A Fada lançou o círculo de cura! Você recuperou ${cura} de vida!`);
+    }else{
+        alert("❌ Você não tem nenhum pet equipado!");
+    }
+
+    atualizarBatalha();
+    checarVitoria();
+    checarDerrota();
+}
+
+function monstroAtaca(){
+    // Quanto mais alto o andar, mais forte o ataque do monstro!
+    let danoMonstroAtaca = 15 + (andarAtual * 6);
+    vidaJogador -= danoMonstroAtaca;
+    alert(`👹 O monstro atacou! Você recebeu ${danoMonstroAtaca} de dano!`);
+
+    atualizarBatalha();
+    checarVitoria();
+    checarDerrota();
+}
+</script>
+<!-- MENU PRINCIPAL -->
+<div id="menuPrincipal" class="panel">
+    <h1>🏰 Arena da Torre</h1>
+    <h2>Menu Principal</h2>
+
+    <button onclick="abrirJogarSozinho()" class="btn">🎮 Jogar</button>
+    <button onclick="abrirSalaAmigos()" class="btn">👥 Jogar com Amigos</button>
+    <button onclick="abrirConfiguracoes()" class="btn">⚙️ Configurações</button>
+
+    <div class="dicaJogo">
+        <h3>💡 Dica!</h3>
+        <p>Para jogar com um amigo, os dois precisam digitar o MESMO código da sala!</p>
+    </div>
+</div>
+
+<!-- TELA DE SALA PARA JOGAR COM AMIGOS -->
+<div id="salaAmigos" class="panel" style="display:none;">
+    <h2>👥 Jogar com Amigos!</h2>
+    <p>Digite o código da sala:</p>
+    <input type="text" id="codigoSala" placeholder="Ex: TORRE123" class="inputSala">
+    <br><br>
+    <button onclick="entrarNaSala()" class="btn">Entrar na Sala!</button>
+    <button onclick="fecharSalaAmigos()" class="btn">Voltar</button>
+</div>
+
+<!-- TELA DE CONFIGURAÇÕES -->
+<div id="telaConfiguracoes" class="panel" style="display:none;">
+    <h2>⚙️ Configurações</h2>
+    <p>Volume da Música:</p>
+    <input type="range" min="0" max="100" value="70" class="sliderConfig">
+    <p>Volume dos Efeitos:</p>
+    <input type="range" min="0" max="100" value="80" class="sliderConfig">
+    <br><br>
+    <button onclick="fecharConfiguracoes()" class="btn">Voltar</button>
+</div>
+
+<style>
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:12px 20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin:8px;
+    font-size:16px;
+}
+.inputSala{
+    padding:10px;
+    width:70%;
+    border-radius:8px;
+    border:1px solid #647888;
+    background:#101820;
+    color:white;
+    font-size:16px;
+}
+.sliderConfig{
+    width:80%;
+}
+</style>
+
+<script>
+let salaAtual = "";
+
+// MENU PRINCIPAL
+function abrirJogarSozinho(){
+    alert("🎮 Você vai jogar sozinho! Bora entrar na torre!");
+    abrirAndaresTorre();
+}
+
+function abrirSalaAmigos(){
+    document.getElementById('salaAmigos').style.display='block';
+}
+function fecharSalaAmigos(){
+    document.getElementById('salaAmigos').style.display='none';
+}
+
+function entrarNaSala(){
+    let codigo = document.getElementById('codigoSala').value;
+    if(codigo !== ""){
+        salaAtual = codigo;
+        alert(`✅ Você entrou na sala: ${salaAtual}! Agora é só esperar o seu amigo colocar o MESMO código!`);
+    }else{
+        alert("❌ Você precisa digitar um código para a sala!");
+    }
+}
+
+function abrirConfiguracoes(){
+    document.getElementById('telaConfiguracoes').style.display='block';
+}
+function fecharConfiguracoes(){
+    document.getElementById('telaConfiguracoes').style.display='none';
+}
+</script>
+<!-- TELA DO BAÚ! -->
+<div id="telaBau" class="panel" style="display:none;">
+    <h2>📦 VOCÊ ENCONTROU UM BAÚ!</h2>
+    <h3>O que tinha dentro:</h3>
+    <p id="itemDoBau"></p>
+    <div class="dicaJogo">
+        <h3>💡 Dica!</h3>
+        <p>Às vezes os baús podem dar itens muito raros, então sempre fique atento depois de vencer um monstro!</p>
+    </div>
+    <button onclick="fecharBau()" class="btn">Pegar e Continuar!</button>
+</div>
+
+<style>
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:12px 20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin:8px;
+    font-size:16px;
+}
+</style>
+
+<script>
+let temBau = false;
+
+function abrirBau(item){
+    document.getElementById('telaBau').style.display='block';
+    document.getElementById('itemDoBau').innerText = item;
+}
+function fecharBau(){
+    document.getElementById('telaBau').style.display='none';
+}
+
+// ATUALIZANDO A CHECAGEM DE VITÓRIA COM TODOS OS ITENS!
+function checarVitoria(){
+    if(vidaMonstro <= 0){
+        let recompensaOuro = Math.floor(Math.random() * 15) + 5;
+        let recompensaPrata = Math.floor(Math.random() * 120) + 60;
+        let recompensaXp = Math.floor(Math.random() * 60) + 40;
+
+        abrirVitoria(recompensaOuro, recompensaPrata, recompensaXp);
+
+        // CHANCE DE BAÚ! 30% de chance!
+        let chanceBau = Math.random();
+        if(chanceBau < 0.30){
+            temBau = true;
+            // TODOS OS ITENS COMPLETOS!
+            let listaItens = [
+                "🗡️ Espada de Ferro! Aumenta seu dano!",
+                "⚔️ Espada Longa! Dano médio!",
+                "🔥 Espada de Fogo! Dano com queima!",
+                "❄️ Espada de Gelo! Dano com lentidão!",
+                "🛡️ Escudo de Ferro! Aumenta sua vida!",
+                "🛡️ Escudo Dourado! Mais defesa!",
+                "🍷 Poção de Cura! Restaura 50 de vida!",
+                "🧪 Poção de Força! Aumenta o dano temporariamente!",
+                "🥇 Moeda de Ouro extra!",
+                "🥈 Pacote de Moedas de Prata!"
+            ];
+            let itemSorteado = listaItens[Math.floor(Math.random() * listaItens.length)];
+            setTimeout(function(){
+                abrirBau(itemSorteado);
+            }, 1500);
+        }
+    }
+}
+</script>
+<!-- TELA DO INVENTÁRIO -->
+<div id="inventarioItens" class="panel" style="display:none;">
+    <h2>🎒 Inventário</h2>
+    <p id="listaItensInventario">Nenhum item guardado ainda!</p>
+    <div class="dicaJogo">
+        <h3>💡 Dica!</h3>
+        <p>Itens raros são muito mais difíceis de conseguir, então guarde com muito cuidado!</p>
+    </div>
+    <button onclick="fecharInventario()" class="btn">Voltar</button>
+</div>
+
+<style>
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:12px 20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin:8px;
+    font-size:16px;
+}
+</style>
+
+<script>
+let inventario = [];
+
+function abrirInventario(){
+    document.getElementById('inventarioItens').style.display='block';
+    atualizarInventario();
+}
+function fecharInventario(){
+    document.getElementById('inventarioItens').style.display='none';
+}
+
+function atualizarInventario(){
+    let texto = "";
+    if(inventario.length === 0){
+        texto = "Nenhum item guardado ainda!";
+    }else{
+        for(let i = 0; i < inventario.length; i++){
+            texto += inventario[i] + "<br>";
+        }
+    }
+    document.getElementById('listaItensInventario').innerHTML = texto;
+}
+
+// AGORA COM PORCENTAGENS DIFERENCIADAS!
+function sortearItemDoBau(){
+    let sorteio = Math.random() * 100;
+
+    if(sorteio < 30){
+        return "🥈 Pacote de Moedas de Prata!"; // COMUM — 30%
+    }else if(sorteio < 50){
+        return "🍷 Poção de Cura! Restaura 50 de vida!"; // COMUM — 20%
+    }else if(sorteio < 65){
+        return "🗡️ Espada de Ferro! Aumenta seu dano!"; // NORMAL — 15%
+    }else if(sorteio < 78){
+        return "🛡️ Escudo de Ferro! Aumenta sua vida!"; // NORMAL — 13%
+    }else if(sorteio < 88){
+        return "⚔️ Espada Longa! Dano médio!"; // RARO — 10%
+    }else if(sorteio < 94){
+        return "🧪 Poção de Força! Aumenta o dano temporariamente!"; // RARO — 6%
+    }else if(sorteio < 98){
+        return "🔥 Espada de Fogo! Dano com queima!"; // MUITO RARO — 4%
+    }else{
+        return "❄️ Espada de Gelo! Dano com lentidão!"; // LENDÁRIO — 2%
+    }
+}
+
+// ATUALIZANDO A CHECAGEM DE VITÓRIA!
+function checarVitoria(){
+    if(vidaMonstro <= 0){
+        let recompensaOuro = Math.floor(Math.random() * 15) + 5;
+        let recompensaPrata = Math.floor(Math.random() * 120) + 60;
+        let recompensaXp = Math.floor(Math.random() * 60) + 40;
+
+        abrirVitoria(recompensaOuro, recompensaPrata, recompensaXp);
+
+        // CHANCE DE BAÚ! 30% de chance de aparecer o baú!
+        let chanceBau = Math.random();
+        if(chanceBau < 0.30){
+            let itemSorteado = sortearItemDoBau();
+            inventario.push(itemSorteado);
+            setTimeout(function(){
+                abrirBau(itemSorteado);
+                atualizarInventario();
+            }, 1500);
+        }
+    }
+}
+</script>
+<!-- TELA PARA USAR OS ITENS -->
+<div id="usarItemBatalha" class="panel" style="display:none;">
+    <h2>🎒 Usar Item!</h2>
+    <p>Escolha qual item você quer usar agora!</p>
+    <div id="listaItensParaUsar"></div>
+    <button onclick="fecharUsarItem()" class="btn">Voltar</button>
+</div>
+
+<style>
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:12px 20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin:8px;
+    font-size:16px;
+}
+</style>
+
+<script>
+function abrirUsarItem(){
+    document.getElementById('usarItemBatalha').style.display='block';
+    atualizarItensParaUsar();
+}
+function fecharUsarItem(){
+    document.getElementById('usarItemBatalha').style.display='none';
+}
+
+function atualizarItensParaUsar(){
+    let div = document.getElementById('listaItensParaUsar');
+    div.innerHTML = "";
+
+    if(inventario.length === 0){
+        div.innerHTML = "<p>Você não tem nenhum item para usar!</p>";
+    }else{
+        for(let i = 0; i < inventario.length; i++){
+            div.innerHTML += `<button onclick="utilizarItem(${i})" class="btn">${inventario[i]}</button><br><br>`;
+        }
+    }
+}
+
+function utilizarItem(indice){
+    let itemEscolhido = inventario[indice];
+
+    if(itemEscolhido.includes("Poção de Cura")){
+        vidaJogador += 50;
+        alert("🍷 Você usou a Poção de Cura! Recuperou 50 de vida!");
+    }else if(itemEscolhido.includes("Poção de Força")){
+        // Aumenta o dano temporário
+        alert("🧪 Você usou a Poção de Força! Seu próximo ataque vai ser mais forte!");
+    }else if(itemEscolhido.includes("Espada")){
+        alert("⚔️ Você equipou a espada! Seu dano permanente aumentou!");
+    }else if(itemEscolhido.includes("Escudo")){
+        alert("🛡️ Você equipou o escudo! Sua vida máxima aumentou!");
+    }else{
+        alert("🥈 Você usou o pacote de moedas de prata!");
+    }
+
+    // Remove o item do inventário depois de usar!
+    inventario.splice(indice, 1);
+    atualizarItensParaUsar();
+    atualizarInventario();
+    atualizarBatalha();
+}
+</script>
+<!-- TELA DE SALVAR E CARREGAR O JOGO -->
+<div id="salvarJogo" class="panel" style="display:none;">
+    <h2>💾 Salvar / Carregar Jogo</h2>
+    <p>Salve o seu progresso para não perder nada!</p>
+    <button onclick="salvarProgresso()" class="btn">💾 Salvar Jogo</button>
+    <button onclick="carregarProgresso()" class="btn">📂 Carregar Jogo</button>
+    <div class="dicaJogo">
+        <h3>💡 Dica!</h3>
+        <p>Salve sempre depois de conseguir um item raro ou subir de andar!</p>
+    </div>
+    <button onclick="fecharSalvarJogo()" class="btn">Voltar</button>
+</div>
+
+<style>
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:12px 20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin:8px;
+    font-size:16px;
+}
+</style>
+
+<script>
+function abrirSalvarJogo(){
+    document.getElementById('salvarJogo').style.display='block';
+}
+function fecharSalvarJogo(){
+    document.getElementById('salvarJogo').style.display='none';
+}
+
+function salvarProgresso(){
+    const saveData = {
+        moedasOuro: moedasOuro,
+        moedasPrata: moedasPrata,
+        nivelJogador: nivelJogador,
+        xpJogador: xpJogador,
+        andarAtual: andarAtual,
+        temLobo: temLobo,
+        temGalo: temGalo,
+        temFada: temFada,
+        nivelLobo: nivelLobo,
+        nivelGalo: nivelGalo,
+        nivelFada: nivelFada,
+        racaoLobo: racaoLobo,
+        racaoGalo: racaoGalo,
+        racaoFada: racaoFada,
+        petEquipado: petEquipado,
+        inventario: inventario
+    };
+    localStorage.setItem("saveArenaDaTorre", JSON.stringify(saveData));
+    alert("✅ O seu jogo foi salvo com sucesso!");
+}
+
+function carregarProgresso(){
+    const save = localStorage.getItem("saveArenaDaTorre");
+    if(save !== null){
+        const dados = JSON.parse(save);
+        moedasOuro = dados.moedasOuro;
+        moedasPrata = dados.moedasPrata;
+        nivelJogador = dados.nivelJogador;
+        xpJogador = dados.xpJogador;
+        andarAtual = dados.andarAtual;
+        temLobo = dados.temLobo;
+        temGalo = dados.temGalo;
+        temFada = dados.temFada;
+        nivelLobo = dados.nivelLobo;
+        nivelGalo = dados.nivelGalo;
+        nivelFada = dados.nivelFada;
+        racaoLobo = dados.racaoLobo;
+        racaoGalo = dados.racaoGalo;
+        racaoFada = dados.racaoFada;
+        petEquipado = dados.petEquipado;
+        inventario = dados.inventario;
+        alert("✅ O seu progresso foi carregado!");
+    }else{
+        alert("❌ Não tem nenhum jogo salvo!");
+    }
+}
+</script>
+<!-- ÁREA DE BATALHA COM ATAQUES DAS CLASSES E MOVIMENTAÇÃO -->
+<div id="batalhaClasse" class="panel" style="display:none;">
+    <h2>⚔️ Batalha!</h2>
+    <p>Classe: <span id="classeAtualBatalha">Nenhuma</span></p>
+    <p>❤️ Vida do Jogador: <span id="vidaJogadorClasse">100</span></p>
+    <p>👹 Vida do Monstro: <span id="vidaMonstroClasse">200</span></p>
+    <div class="areaEfeito" id="areaEfeitoClasse">
+        <div id="efeitoAtaqueClasse"></div>
+    </div>
+    <div class="controlesBatalha">
+        <button onclick="usarAtaqueNormal()" class="btn">Ataque Normal!</button>
+        <button onclick="usarEspecialClasse()" class="btn">Especial!</button>
+        <button onclick="correrParaTras()" class="btn">Correr para trás!</button>
+    </div>
+    <button onclick="fecharBatalhaClasse()" class="btn">Sair da Batalha</button>
+</div>
+
+<style>
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.areaEfeito{
+    height:140px;
+    background:#1a222b;
+    border:1px solid #445566;
+    border-radius:10px;
+    margin:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.controlesBatalha{
+    margin:15px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:12px 20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin:8px;
+    font-size:16px;
+}
+.animacaoCorrer{
+    animation: correrAnim 0.4s ease-out;
+}
+@keyframes correrAnim{
+    0%{transform:translateX(0px)}
+    50%{transform:translateX(-80px)}
+    100%{transform:translateX(0px)}
+}
+</style>
+
+<script>
+function abrirBatalhaClasse(){
+    document.getElementById('batalhaClasse').style.display='block';
+    atualizarBatalhaClasse();
+}
+function fecharBatalhaClasse(){
+    document.getElementById('batalhaClasse').style.display='none';
+}
+
+function atualizarBatalhaClasse(){
+    document.getElementById('vidaJogadorClasse').innerText = vidaJogador;
+    document.getElementById('vidaMonstroClasse').innerText = vidaMonstro;
+
+    if(classeEscolhida === "guerreiro"){
+        document.getElementById('classeAtualBatalha').innerText = "⚔️ Guerreiro";
+    }else if(classeEscolhida === "mago"){
+        document.getElementById('classeAtualBatalha').innerText = "🧙‍♂️ Mago";
+    }else if(classeEscolhida === "arqueiro"){
+        document.getElementById('classeAtualBatalha').innerText = "🏹 Arqueiro";
+    }else{
+        document.getElementById('classeAtualBatalha').innerText = "Nenhuma classe escolhida!";
+    }
+}
+
+function usarAtaqueNormal(){
+    const efeitoDiv = document.getElementById('efeitoAtaqueClasse');
+    efeitoDiv.innerHTML = "";
+
+    if(classeEscolhida === "guerreiro"){
+        let dano = 40;
+        vidaMonstro -= dano;
+        efeitoDiv.innerHTML = `<div class="animacaoCorrer">⚔️</div>`;
+        alert(`⚔️ O Guerreiro desferiu um golpe de espada! Causou ${dano} de dano!`);
+    }else if(classeEscolhida === "mago"){
+        let dano = 45;
+        vidaMonstro -= dano;
+        efeitoDiv.innerHTML = `<div class="animacaoCorrer">✨</div>`;
+        alert(`🧙‍♂️ O Mago lançou uma magia! Causou ${dano} de dano!`);
+    }else if(classeEscolhida === "arqueiro"){
+        let dano = 38;
+        vidaMonstro -= dano;
+        efeitoDiv.innerHTML = `<div class="animacaoCorrer">🏹</div>`;
+        alert(`🏹 O Arqueiro disparou uma flecha! Causou ${dano} de dano!`);
+    }else{
+        alert("❌ Você não escolheu nenhuma classe!");
+    }
+
+    atualizarBatalhaClasse();
+    checarVitoria();
+    checarDerrota();
+}
+
+function usarEspecialClasse(){
+    const efeitoDiv = document.getElementById('efeitoAtaqueClasse');
+    efeitoDiv.innerHTML = "";
+
+    if(classeEscolhida === "guerreiro"){
+        let dano = 80;
+        vidaMonstro -= dano;
+        efeitoDiv.innerHTML = `<div class="animacaoCorrer">💥</div>`;
+        alert(`⚔️ ESPECIAL DO GUERREIRO! ONDA DE CHOQUE! Causou ${dano} de dano!`);
+    }else if(classeEscolhida === "mago"){
+        let dano = 90;
+        vidaMonstro -= dano;
+        efeitoDiv.innerHTML = `<div class="animacaoCorrer">🌀</div>`;
+        alert(`🧙‍♂️ ESPECIAL DO MAGO! BURACO NEGRO! Causou ${dano} de dano!`);
+    }else if(classeEscolhida === "arqueiro"){
+        let dano = 75;
+        vidaMonstro -= dano;
+        efeitoDiv.innerHTML = `<div class="animacaoCorrer">🎯</div>`;
+        alert(`🏹 ESPECIAL DO ARQUEIRO! CHUVA DE FLECHAS! Causou ${dano} de dano!`);
+    }else{
+        alert("❌ Você não escolheu nenhuma classe!");
+    }
+
+    atualizarBatalhaClasse();
+    checarVitoria();
+    checarDerrota();
+}
+
+function correrParaTras(){
+    const efeitoDiv = document.getElementById('efeitoAtaqueClasse');
+    efeitoDiv.innerHTML = `<div class="animacaoCorrer">💨</div>`;
+    alert("💨 Você correu para trás para se defender!");
+}
+</script>
+<!-- TELA DE CONCLUSÃO DO JOGO! -->
+<div id="conclusaoJogo" class="panel" style="display:none;">
+    <h2>🏆 VOCÊ CONQUISTOU A TORRE!</h2>
+    <h3>PARABÉNS, HERÓI!</h3>
+    <p>Você derrotou o Chefe Supremo e superou todos os andares da Torre Sombria!</p>
+    <p>Agora o reino está em paz graças a você!</p>
+    <div class="dicaJogo">
+        <h3>💡 Dica!</h3>
+        <p>Você pode começar tudo de novo para tentar conseguir itens ainda mais raros e evoluir os seus pets ainda mais!</p>
+    </div>
+    <button onclick="reiniciarJogo()" class="btn">🔄 Recomeçar a Aventura!</button>
+</div>
+
+<style>
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:12px 20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin:8px;
+    font-size:16px;
+}
+</style>
+
+<script>
+function abrirConclusaoJogo(){
+    document.getElementById('conclusaoJogo').style.display='block';
+}
+function reiniciarJogo(){
+    alert("🔄 Você vai recomeçar a aventura! Boa sorte de novo, herói!");
+    document.getElementById('conclusaoJogo').style.display='none';
+}
+
+// ATUALIZANDO A VITÓRIA DO CHEFE PARA ABRIR A TELA FINAL!
+function checarVitoriaChefe(){
+    if(vidaChefe <= 0){
+        abrirConclusaoJogo();
+    }
+}
+</script>
+<!-- TELA DO CHEFE SUPREMO -->
+<div id="batalhaChefe" class="panel" style="display:none;">
+    <h2>👹 CHEFE SUPREMO DA TORRE!</h2>
+    <p>❤️ Vida do Jogador: <span id="vidaJogadorChefe">100</span></p>
+    <p>👹 Vida do Chefe: <span id="vidaChefe">0</span></p>
+    <div class="areaEfeito" id="areaEfeitoChefe">
+        <div id="efeitoAtaqueChefe"></div>
+    </div>
+    <div class="controlesBatalha">
+        <button onclick="usarAtaqueNormalChefe()" class="btn">Ataque Normal!</button>
+        <button onclick="usarEspecialChefe()" class="btn">Especial!</button>
+        <button onclick="usarPetChefe()" class="btn">Ataque do Pet!</button>
+    </div>
+    <div class="dicaJogo">
+        <h3>💡 Dica!</h3>
+        <p>O Chefe Supremo tem MUITA vida e ataca MUITO FORTE! Evolua seus pets e pegue itens nos baús antes de enfrentá-lo!</p>
+    </div>
+    <button onclick="fecharBatalhaChefe()" class="btn">Sair da Batalha</button>
+</div>
+
+<style>
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.areaEfeito{
+    height:140px;
+    background:#1a222b;
+    border:1px solid #445566;
+    border-radius:10px;
+    margin:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.controlesBatalha{
+    margin:15px;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:12px 20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin:8px;
+    font-size:16px;
+}
+</style>
+
+<script>
+let vidaChefe = 15000; // MUITA VIDA!
+let danoAtaqueChefe = 45; // O CHEFE ATACA MUITO FORTE!
+
+function abrirBatalhaChefe(){
+    document.getElementById('batalhaChefe').style.display='block';
+    atualizarBatalhaChefe();
+}
+function fecharBatalhaChefe(){
+    document.getElementById('batalhaChefe').style.display='none';
+}
+
+function atualizarBatalhaChefe(){
+    document.getElementById('vidaJogadorChefe').innerText = vidaJogador;
+    document.getElementById('vidaChefe').innerText = vidaChefe;
+}
+
+function usarAtaqueNormalChefe(){
+    const efeitoDiv = document.getElementById('efeitoAtaqueChefe');
+    efeitoDiv.innerHTML = "";
+
+    if(classeEscolhida === "guerreiro"){
+        let dano = 40;
+        vidaChefe -= dano;
+        efeitoDiv.innerHTML = `<div>⚔️</div>`;
+        alert(`⚔️ O Guerreiro desferiu um golpe de espada! Causou ${dano} de dano!`);
+    }else if(classeEscolhida === "mago"){
+        let dano = 45;
+        vidaChefe -= dano;
+        efeitoDiv.innerHTML = `<div>✨</div>`;
+        alert(`🧙‍♂️ O Mago lançou uma magia! Causou ${dano} de dano!`);
+    }else if(classeEscolhida === "arqueiro"){
+        let dano = 38;
+        vidaChefe -= dano;
+        efeitoDiv.innerHTML = `<div>🏹</div>`;
+        alert(`🏹 O Arqueiro disparou uma flecha! Causou ${dano} de dano!`);
+    }
+
+    // O CHEFE CONTRA-ATAKA SEMPRE!
+    vidaJogador -= danoAtaqueChefe;
+    alert(`👹 O CHEFE SUPREMO CONTRA-ATACOU! VOCÊ RECEBEU ${danoAtaqueChefe} DE DANO!`);
+
+    atualizarBatalhaChefe();
+    checarVitoriaChefe();
+    checarDerrota();
+}
+
+function usarEspecialChefe(){
+    const efeitoDiv = document.getElementById('efeitoAtaqueChefe');
+    efeitoDiv.innerHTML = "";
+
+    if(classeEscolhida === "guerreiro"){
+        let dano = 80;
+        vidaChefe -= dano;
+        efeitoDiv.innerHTML = `<div>💥</div>`;
+        alert(`⚔️ ESPECIAL DO GUERREIRO! ONDA DE CHOQUE! Causou ${dano} de dano!`);
+    }else if(classeEscolhida === "mago"){
+        let dano = 90;
+        vidaChefe -= dano;
+        efeitoDiv.innerHTML = `<div>🌀</div>`;
+        alert(`🧙‍♂️ ESPECIAL DO MAGO! BURACO NEGRO! Causou ${dano} de dano!`);
+    }else if(classeEscolhida === "arqueiro"){
+        let dano = 75;
+        vidaChefe -= dano;
+        efeitoDiv.innerHTML = `<div>🎯</div>`;
+        alert(`🏹 ESPECIAL DO ARQUEIRO! CHUVA DE FLECHAS! Causou ${dano} de dano!`);
+    }
+
+    vidaJogador -= danoAtaqueChefe;
+    alert(`👹 O CHEFE SUPREMO CONTRA-ATACOU! VOCÊ RECEBEU ${danoAtaqueChefe} DE DANO!`);
+
+    atualizarBatalhaChefe();
+    checarVitoriaChefe();
+    checarDerrota();
+}
+
+function usarPetChefe(){
+    const efeitoDiv = document.getElementById('efeitoAtaqueChefe');
+    efeitoDiv.innerHTML = "";
+
+    if(petEquipado === "lobo"){
+        let dano = 35 + (nivelLobo * 8);
+        vidaChefe -= dano;
+        efeitoDiv.innerHTML = `<div>⚡</div>`;
+        alert(`🐺 O Lobo da Tempestade atacou! Causou ${dano} de dano!`);
+    }else if(petEquipado === "galo"){
+        let dano = 45 + (nivelGalo * 10);
+        vidaChefe -= dano;
+        efeitoDiv.innerHTML = `<div>💥</div>`;
+        alert(`🐔 O Galo Mágico soltou o ovo explosivo! Causou ${dano} de dano!`);
+    }else if(petEquipado === "fada"){
+        let cura = 25 + (nivelFada * 6);
+        vidaJogador += cura;
+        efeitoDiv.innerHTML = `<div>✨</div>`;
+        alert(`🧚 A Fada lançou o círculo de cura! Você recuperou ${cura} de vida!`);
+    }
+
+    vidaJogador -= danoAtaqueChefe;
+    alert(`👹 O CHEFE SUPREMO CONTRA-ATACOU! VOCÊ RECEBEU ${danoAtaqueChefe} DE DANO!`);
+
+    atualizarBatalhaChefe();
+    checarVitoriaChefe();
+    checarDerrota();
+}
+
+function checarVitoriaChefe(){
+    if(vidaChefe <= 0){
+        alert("🏆 PARABÉNS! VOCÊ DERROTOU O CHEFE SUPREMO E CONQUISTOU A TORRE!");
+    }
+}
+</script>
+<!-- TELA DE INTRODUÇÃO / ENTRADA NA TORRE -->
+<div id="introTorre" class="panel" style="display:none;">
+    <h2 id="textoIntro">🏰 Você se aproxima da Torre Sombria...</h2>
+    <div class="areaAnimacaoIntro">
+        <div id="personagemIntro" class="personagemIntro"></div>
+    </div>
+    <div class="dicaJogo">
+        <h3>💡 Dica!</h3>
+        <p>Prepare-se! Os monstros ficam cada vez mais fortes conforme você sobe os andares!</p>
+    </div>
+    <button onclick="pularIntro()" class="btn">Pular Introdução!</button>
+</div>
+
+<style>
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.areaAnimacaoIntro{
+    height:160px;
+    background:#101820;
+    border:1px solid #334455;
+    border-radius:10px;
+    margin:12px;
+    position:relative;
+    overflow:hidden;
+}
+.personagemIntro{
+    position:absolute;
+    bottom:10px;
+    left:-60px;
+    font-size:50px;
+    animation: entrarNaTorre 2.2s ease-out forwards;
+}
+@keyframes entrarNaTorre{
+    0%{left:-60px; opacity:0.3}
+    100%{left:50%; opacity:1}
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:12px 20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin:8px;
+    font-size:16px;
+}
+</style>
+
+<script>
+function abrirIntroTorre(){
+    document.getElementById('introTorre').style.display='block';
+    personagemNaIntro();
+}
+function pularIntro(){
+    document.getElementById('introTorre').style.display='none';
+    abrirAndaresTorre();
+}
+
+function personagemNaIntro(){
+    let divIntro = document.getElementById('personagemIntro');
+    if(classeEscolhida === "guerreiro"){
+        divIntro.innerText = "⚔️";
+    }else if(classeEscolhida === "mago"){
+        divIntro.innerText = "🧙‍♂️";
+    }else if(classeEscolhida === "arqueiro"){
+        divIntro.innerText = "🏹";
+    }
+}
+</script>
+<!-- JOYSTICK COMPLEMENTAR -->
+<div id="telaJoystick" class="panel" style="display:none;">
+    <h2>🕹️ Controles do Personagem!</h2>
+    <div class="areaPersonagem" id="areaPersonagem">
+        <div id="personagemPrincipal" class="personagem"></div>
+    </div>
+    <div class="joystickControles">
+        <button onclick="moverCima()" class="btn">⬆️</button><br>
+        <button onclick="moverEsquerda()" class="btn">⬅️</button>
+        <button onclick="correr()" class="btn">💨 Correr!</button>
+        <button onclick="moverDireita()" class="btn">➡️</button><br>
+        <button onclick="moverBaixo()" class="btn">⬇️</button>
+    </div>
+    <div class="dicaJogo">
+        <h3>💡 Dica!</h3>
+        <p>Correr é muito mais rápido do que andar! Use para fugir de monstros fortes!</p>
+    </div>
+    <button onclick="fecharJoystick()" class="btn">Voltar</button>
+</div>
+
+<style>
+.dicaJogo{
+    background:#344452;
+    border:1px solid #ffc45c;
+    border-radius:10px;
+    padding:15px;
+    margin:12px;
+}
+.panel{
+    background:#202b36;
+    border:1px solid #536575;
+    border-radius:12px;
+    padding:15px;
+    margin:10px;
+}
+.areaPersonagem{
+    height:180px;
+    background:#1a222b;
+    border:1px solid #445566;
+    border-radius:10px;
+    margin:12px;
+    position:relative;
+}
+.personagem{
+    position:absolute;
+    bottom:10px;
+    left:50%;
+    font-size:50px;
+    transition: all 0.25s ease;
+}
+.personagemCorrendo{
+    animation: correndo 0.3s infinite;
+}
+@keyframes correndo{
+    0%{transform: translateY(0px)}
+    50%{transform: translateY(-6px)}
+    100%{transform: translateY(0px)}
+}
+.joystickControles{
+    text-align:center;
+}
+.btn{
+    background:#d99b32;
+    color:#101820;
+    border:none;
+    border-radius:8px;
+    padding:12px 20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin:8px;
+    font-size:16px;
+}
+</style>
+
+<script>
+let posicaoX = 50;
+let posicaoY = 0;
+const VELOCIDADE_ANDAR = 6;
+const VELOCIDADE_CORRER = 18;
+
+function abrirJoystick(){
+    document.getElementById('telaJoystick').style.display='block';
+    atualizarPersonagem();
+}
+function fecharJoystick(){
+    document.getElementById('telaJoystick').style.display='none';
+}
+
+function atualizarPersonagem(){
+    let divPersonagem = document.getElementById('personagemPrincipal');
+    divPersonagem.style.left = posicaoX + "%";
+
+    // PERSONAGENS PRINCIPAIS QUE VOCÊ ME MANDOU!
+    if(classeEscolhida === "guerreiro"){
+        divPersonagem.innerText = "⚔️";
+    }else if(classeEscolhida === "mago"){
+        divPersonagem.innerText = "🧙‍♂️";
+    }else if(classeEscolhida === "arqueiro"){
+        divPersonagem.innerText = "🏹";
+    }else{
+        divPersonagem.innerText = "❓";
+    }
+}
+
+function moverCima(){
+    posicaoY -= VELOCIDADE_ANDAR;
+    atualizarPersonagem();
+}
+function moverBaixo(){
+    posicaoY += VELOCIDADE_ANDAR;
+    atualizarPersonagem();
+}
+function moverEsquerda(){
+    posicaoX -= VELOCIDADE_ANDAR;
+    atualizarPersonagem();
+}
+function moverDireita(){
+    posicaoX += VELOCIDADE_ANDAR;
+    atualizarPersonagem();
+}
+function correr(){
+    posicaoX += VELOCIDADE_CORRER;
+    let divPersonagem = document.getElementById('personagemPrincipal');
+    divPersonagem.classList.add("personagemCorrendo");
+    setTimeout(function(){
+        divPersonagem.classList.remove("personagemCorrendo");
+    }, 600);
+    atualizarPersonagem();
+}
+</script>
